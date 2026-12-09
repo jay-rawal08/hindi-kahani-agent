@@ -1,0 +1,62 @@
+========================================================================
+VIRAL HINDI KAHANI AI AGENT - COMPLETE PROJECT STATUS & REFERENCE GUIDE
+Last Updated: December 8, 2026
+Project Folder: ~/hindi-kahani-agent
+========================================================================
+
+1. WHAT HAS BEEN COMPLETED & VERIFIED (100% WORKING)
+------------------------------------------------------------------------
+- Stage 1 (stage1_topic.py):
+  * Selects unique Indian food, seasonal, and moral story combinations from topics.json.
+  * Logs used topics to history.json so no story ever repeats.
+
+- Stage 2 (stage2_script.py):
+  * Uses Google Gemini API (gemini-3.5-flash-lite) to generate a 45-scene (~8-minute) emotional Hindi Kahani script with English & Spanish translations, character bible, thumbnail hook text, and pinned comment question.
+  * Output saved to: output/current_script.json
+
+- Stage 3 (stage3_audio.py):
+  * Uses free Microsoft Neural TTS (edge-tts) with retry protection to generate distinct multi-character voices (Narrator, Heroine, Elder, Villain) across 3 languages (Hindi, English, Spanish).
+  * Output saved to: output/audio/hi/, output/audio/en/, output/audio/es/, and output/audio_manifest.json
+
+- Stage 4 (stage4_visuals.py):
+  * Uses Hugging Face FLUX.1-schnell + smart keyframe reuse with FFmpeg dynamic camera motion (zoom-in, zoom-out, left/right pans) to render 45 widescreen 16:9 cartoon clips.
+  * Output saved to: output/images/ and output/clips/
+
+- Stage 5 (stage5_assemble.py):
+  * Renders final 16:9 YouTube master video (output/final_youtube_hi.mp4).
+  * Generates Hindi SRT global captions (output/subtitles_hi.srt).
+  * Renders full English & Spanish dubbed audio tracks (output/full_dub_en.mp3, output/full_dub_es.mp3).
+  * Renders 1:1 square Facebook master video (output/final_facebook_square.mp4).
+  * Generates High-CTR split-screen viral thumbnail (output/thumbnail.jpg).
+
+- Stage 6 (stage6_publish.py) & YouTube Channel Setup:
+  * Created dedicated Brand YouTube Channel: "Dil Se Stories" (@DilSeStories96).
+  * Verified phone number for custom thumbnails & 15+ min uploads, set Category to "Film & Animation", Video language to "Hindi", and Title/Description language to "English" for worldwide reach & monetization.
+  * Set Google Cloud OAuth Consent Screen ("Hindi Kahani Agent") to "In production" so the YouTube Refresh Token NEVER expires.
+  * Successfully uploaded first full 8-minute video, custom split-screen thumbnail, global SRT captions, and engagement comment to YouTube!
+
+- Master Orchestrator & GitHub Workflow Files Created:
+  * main.py (runs Stages 1 through 6 sequentially)
+  * .github/workflows/daily_story.yml (configured to run daily at 12:30 PM UTC / 6:00 PM IST)
+
+2. CREDENTIALS SAVED IN ~/hindi-kahani-agent/.env
+------------------------------------------------------------------------
+- GEMINI_API_KEY (Google AI Studio - Script Generation)
+- HF_TOKEN (Hugging Face - Cartoon Image Generation)
+- YT_CLIENT_ID (Google Cloud OAuth Client ID - In Production)
+- YT_CLIENT_SECRET (Google Cloud OAuth Client Secret)
+- YT_REFRESH_TOKEN (Permanent Non-Expiring YouTube Refresh Token for Dil Se Stories)
+
+3. WHAT IS REMAINING FOR TOMORROW (2 FINAL STEPS)
+------------------------------------------------------------------------
+- Option 1: Connect Facebook Page Auto-Publishing
+  * Generate a permanent Page Access Token for Facebook Page ID: 61590160967789
+  * Add FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN into .env
+  * Test uploading output/final_facebook_square.mp4 + comment via stage6_publish.py
+
+- Option 2: Deploy to GitHub Actions (100% Cloud Automation)
+  * Ensure .gitignore excludes .env, venv/, and output/
+  * Push code to GitHub repository: jayrawal08/hindi-kahani-agent
+  * Add all keys from .env into GitHub Repository Secrets (Settings > Secrets and variables > Actions)
+  * Trigger a manual workflow_dispatch test run on GitHub Actions to verify daily 6:00 PM IST automation
+========================================================================
