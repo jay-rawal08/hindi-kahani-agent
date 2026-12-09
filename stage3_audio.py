@@ -1,4 +1,7 @@
 import os
+for d in ["output/audio/hi", "output/audio/en", "output/audio/es"]:
+    os.makedirs(d, exist_ok=True)
+import os
 import json
 import asyncio
 import edge_tts
