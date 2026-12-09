@@ -67,13 +67,13 @@ CRITICAL REQUIREMENTS FOR VIRAL RETENTION (MILLIONS OF VIEWS):
 7. Provide accurate, emotionally resonant Hindi, English, and Spanish dialogue for every single scene.
 """
 
-MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
 response = None
 
 for model_name in MODELS:
-    for attempt in range(2):
+    for attempt in range(6):
         try:
-            print(f"Generating 60-scene [{combo['genre'].split('(')[0].strip()}] script with {model_name} (attempt {attempt + 1})...")
+            print(f"Generating 60-scene [{combo['genre'].split('(')[0].strip()}] script with {model_name} (attempt {attempt + 1}/6)...")
             response = client.models.generate_content(
                 model=model_name,
                 contents=prompt,
@@ -86,8 +86,9 @@ for model_name in MODELS:
             if response and response.text:
                 break
         except Exception as e:
-            print(f"Model {model_name} busy/unavailable ({e}). Retrying/switching...")
-            time.sleep(3)
+            wait_sec = 5 * (attempt + 1)
+            print(f"Model {model_name} busy/unavailable ({e}). Waiting {wait_sec}s before retry...")
+            time.sleep(wait_sec)
     if response and response.text:
         break
 
