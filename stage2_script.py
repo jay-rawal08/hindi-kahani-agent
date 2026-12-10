@@ -87,6 +87,8 @@ HARD RULES:
 4. Staging only: two-person standoffs, doorway entries, document arguments. NO chases, NO crowd fights, NO vehicle stunts.
 5. `hindi_dialogue` must use Devanagari + punctuation only (no English words, no stage directions). Keep character/place spellings identical everywhere (e.g. बंगाल, never मंगाल).
 6. Scene 40 ends with one easy trivia question matching `pinned_comment_hindi`.
+7. Use spoken Hindustani, never stiff words (NO प्रविष्टि, आधिकारिक, सरकारी गेट पास at private venues).
+8. Never re-discover an already-known clue ('मुझे याद आया'); each Act 2/3 scene must raise stakes or test the clue.
 """
 
 MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
