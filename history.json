@@ -3,5 +3,10 @@
     "genre": "Clinic / Lab Bill",
     "hook": "Duplicate test charges on a discharge summary",
     "title": "नकली अस्पताल का बिल"
+  },
+  {
+    "genre": "Wedding / Caterer Ledger",
+    "hook": "Extra plate count added after midnight dinner",
+    "title": "हलवाई की चालाकी और गार्ड की रसीद"
   }
 ]
