@@ -1,0 +1,329 @@
+<!doctype html>
+<html>
+<body style="margin:0;overflow:hidden;background:#e8d3b0">
+<svg id="stage" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f3e1c2"/><stop offset="100%" stop-color="#dfbf90"/>
+    </linearGradient>
+    <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c39e6d"/><stop offset="100%" stop-color="#9c774b"/>
+    </linearGradient>
+    <linearGradient id="skinG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#edb589"/><stop offset="100%" stop-color="#d59263"/>
+    </linearGradient>
+    <linearGradient id="kurtaG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eb7a34"/><stop offset="100%" stop-color="#b94f18"/>
+    </linearGradient>
+  </defs>
+
+  <g id="bg_room">
+  <rect x="0" y="0" width="1280" height="515" fill="url(#wallG)"/>
+  <rect x="0" y="502" width="1280" height="16" fill="#8b6239"/>
+  <rect x="0" y="515" width="1280" height="205" fill="url(#floorG)"/>
+
+  <g stroke="#5c3d22" stroke-width="4">
+    <rect x="115" y="95" width="210" height="235" rx="6" fill="#a9d4e8"/>
+    <line x1="220" y1="95" x2="220" y2="330"/>
+    <line x1="115" y1="212" x2="325" y2="212"/>
+    <rect x="103" y="328" width="234" height="16" rx="4" fill="#7c532e"/>
+    <rect x="915" y="165" width="250" height="18" rx="4" fill="#7c532e"/>
+    <rect x="955" y="113" width="44" height="52" rx="8" fill="#d9c6a5"/>
+    <rect x="1025" y="125" width="76" height="40" rx="5" fill="#6f8f72"/>
+  </g>
+  <ellipse cx="220" cy="522" rx="135" ry="18" fill="rgba(255,244,210,0.28)"/>
+  </g>
+  <g id="bg_lane" style="display:none">
+    <rect x="0" y="0" width="1280" height="515" fill="#cfe6f5"/>
+    <rect x="0" y="130" width="380" height="385" fill="#e6b98a" stroke="#5c3d22" stroke-width="4"/>
+    <rect x="860" y="150" width="420" height="365" fill="#d9c2a3" stroke="#5c3d22" stroke-width="4"/>
+    <rect x="890" y="195" width="320" height="54" fill="#9c2f27" stroke="#5c3d22" stroke-width="4"/>
+    <rect x="0" y="515" width="1280" height="205" fill="#9e9589"/>
+  </g>
+  <g id="bg_office" style="display:none">
+    <rect x="0" y="0" width="1280" height="515" fill="#e6ebe7"/>
+    <rect x="0" y="515" width="1280" height="205" fill="#b49a78"/>
+    <rect x="420" y="110" width="440" height="190" fill="#f7f9f7" stroke="#55625e" stroke-width="4"/>
+    <rect x="440" y="455" width="400" height="65" fill="#7d5636" stroke="#3f2918" stroke-width="4"/>
+  </g>
+  <ellipse id="shadowA" cx="640" cy="576" rx="68" ry="14" fill="rgba(45,28,14,0.28)"/>
+
+  <g id="actorA" transform="translate(640,572)" stroke="#2b1f1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <g id="legLA" transform="translate(-18,-108)">
+      <path d="M-13,0 L13,0 L11,56 L-11,56 Z" fill="#32434d"/>
+      <g id="kneeLA" transform="translate(0,52)">
+        <path d="M-11,0 L11,0 L9,50 L-9,50 Z" fill="#27353e"/>
+        <path d="M-11,48 Q6,42 22,51 Q23,59 -12,58 Z" fill="#3a261b"/>
+      </g>
+    </g>
+
+    <g id="legRA" transform="translate(18,-108)">
+      <path d="M-13,0 L13,0 L11,56 L-11,56 Z" fill="#32434d"/>
+      <g id="kneeRA" transform="translate(0,52)">
+        <path d="M-11,0 L11,0 L9,50 L-9,50 Z" fill="#27353e"/>
+        <path d="M-11,48 Q6,42 22,51 Q23,59 -12,58 Z" fill="#3a261b"/>
+      </g>
+    </g>
+
+    <g id="torsoA" transform="translate(0,-108)">
+      <g id="armLA" transform="translate(-34,-108)">
+        <circle id="capLA" cx="0" cy="2" r="10.5" fill="#c7591d"/>
+        <path id="slvLA" d="M-10,2 L10,2 L9,48 L-9,48 Z" fill="#c7591d"/>
+        <g id="elbowLA" transform="translate(0,44)">
+          <path d="M-8,0 L8,0 L7,44 L-7,44 Z" fill="url(#skinG)"/>
+          <path d="M-8,42 C-10,56 9,58 10,44 Z" fill="url(#skinG)"/>
+        </g>
+      </g>
+
+      <path d="M-38,-122 Q0,-130 38,-122 L46,16 Q0,24 -46,16 Z" id="tunicA" fill="url(#kurtaG)"/>
+      <path d="M-17,-123 L0,-92 L17,-123" fill="#f7ebd6"/>
+      <line id="placketA" x1="0" y1="-92" x2="0" y2="-48"/><path id="palluA" d="M-36,-122 L28,16 L46,16 L-12,-124 Z" fill="#1e6f78" style="display:none"/><path id="apronA" d="M-28,-70 L28,-70 L32,18 L-32,18 Z" fill="#f7f4ec" style="display:none"/>
+      <rect x="-12" y="-140" width="24" height="24" rx="8" fill="#cf8d60"/>
+
+      <g id="headA" transform="translate(0,-134)">
+        <circle cx="-50" cy="-50" r="10" fill="#d59263"/>
+        <circle cx="50" cy="-50" r="10" fill="#d59263"/>
+        <path d="M-49,-56 C-50,-112 50,-112 49,-56 C49,-14 28,4 3,4 C-26,4 -49,-14 -49,-56 Z" fill="url(#skinG)"/>
+        <ellipse cx="-24" cy="-35" rx="10" ry="6" fill="rgba(219,104,88,0.28)" stroke="none"/>
+        <ellipse cx="32" cy="-35" rx="10" ry="6" fill="rgba(219,104,88,0.28)" stroke="none"/>
+        <path d="M-51,-60 C-53,-118 52,-122 50,-62 C36,-86 12,-76 -6,-88 C-22,-74 -36,-80 -51,-60 Z" fill="#1f1a18"/>
+
+        <g transform="translate(-13,-55)">
+          <ellipse cx="0" cy="0" rx="12" ry="11" fill="#fff"/>
+          <circle id="pupilLA" cx="3" cy="0" r="5" fill="#1b1512"/>
+          <circle cx="5" cy="-2" r="1.8" fill="#fff" stroke="none"/>
+          <rect id="lidLA" x="-13" y="-12" width="26" height="0" fill="#e2a579" stroke="none"/>
+        </g>
+        <g transform="translate(22,-55)">
+          <ellipse cx="0" cy="0" rx="12" ry="11" fill="#fff"/>
+          <circle id="pupilRA" cx="3" cy="0" r="5" fill="#1b1512"/>
+          <circle cx="5" cy="-2" r="1.8" fill="#fff" stroke="none"/>
+          <rect id="lidRA" x="-13" y="-12" width="26" height="0" fill="#e2a579" stroke="none"/>
+        </g>
+
+        <path d="M6,-51 Q15,-38 5,-35" fill="none" stroke="#9e623d" stroke-width="3"/>
+        <path id="stacheA" d="M-11,-31 Q4,-38 19,-31 Q8,-27 4,-30 Q0,-27 -11,-31 Z" fill="#1f1a18"/><circle id="bunA" cx="-44" cy="-84" r="20" fill="#1f1a18" style="display:none"/><circle id="bindiA" cx="4" cy="-67" r="4.2" fill="#b81d24" stroke="none" style="display:none"/><g id="glassesA" fill="none" stroke="#231f20" stroke-width="3" style="display:none"><circle cx="-13" cy="-55" r="14"/><circle cx="22" cy="-55" r="14"/><line x1="1" y1="-55" x2="8" y2="-55"/></g><path id="capA" d="M-50,-74 Q0,-122 50,-74 L64,-68 L-50,-68 Z" fill="#8b7d5b" style="display:none"/>
+        <path id="browLA" d="M-26,-72 L-2,-72" stroke="#1f1a18" stroke-width="5.2"/>
+        <path id="browRA" d="M10,-72 L34,-72" stroke="#1f1a18" stroke-width="5.2"/>
+
+        <g id="mouthWrapA" transform="translate(4,-16)">
+          <path id="mClosedA" d="M-12,0 Q0,3 12,0" fill="none" stroke="#5d1a1a" stroke-width="3.6"/>
+          <g id="mOpenA" style="display:none">
+            <path id="mCavityA" d="M-13,-2 Q0,-4 13,-2 Q12,11 0,12 Q-12,11 -13,-2 Z" fill="#5d1a1a"/>
+            <rect x="-10" y="-2" width="20" height="4.2" rx="1.5" fill="#fff" stroke="none"/>
+            <ellipse id="mTongueA" cx="0" cy="8" rx="7.5" ry="3.5" fill="#df7373" stroke="none"/>
+          </g>
+          <ellipse id="mRoundA" cx="0" cy="1" rx="6.5" ry="7.5" fill="#5d1a1a" style="display:none"/>
+        </g>
+      </g>
+
+      <g id="armRA" transform="translate(34,-108)">
+        <circle id="capRA" cx="0" cy="2" r="10.5" fill="#eb7a34"/>
+        <path id="slvRA" d="M-10,2 L10,2 L9,48 L-9,48 Z" fill="#eb7a34"/>
+        <g id="elbowRA" transform="translate(0,44)">
+          <path d="M-8,0 L8,0 L7,44 L-7,44 Z" fill="url(#skinG)"/>
+          <g transform="translate(0,43)">
+            <path id="handOpenA" d="M-7,0 C-11,10 -6,21 3,20 C12,19 15,10 11,2 L16,-6 L11,-8 L5,0 Z" fill="url(#skinG)"/>
+            <path id="handPointA" d="M-7,0 C-10,12 2,17 9,10 L24,-4 L19,-9 L6,1 Z" fill="url(#skinG)" style="display:none"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <ellipse id="shadowB" cx="640" cy="576" rx="68" ry="14" fill="rgba(45,28,14,0.28)"/>
+
+  <g id="actorB" transform="translate(640,572)" stroke="#2b1f1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <g id="legLB" transform="translate(-18,-108)">
+      <path d="M-13,0 L13,0 L11,56 L-11,56 Z" fill="#32434d"/>
+      <g id="kneeLB" transform="translate(0,52)">
+        <path d="M-11,0 L11,0 L9,50 L-9,50 Z" fill="#27353e"/>
+        <path d="M-11,48 Q6,42 22,51 Q23,59 -12,58 Z" fill="#3a261b"/>
+      </g>
+    </g>
+
+    <g id="legRB" transform="translate(18,-108)">
+      <path d="M-13,0 L13,0 L11,56 L-11,56 Z" fill="#32434d"/>
+      <g id="kneeRB" transform="translate(0,52)">
+        <path d="M-11,0 L11,0 L9,50 L-9,50 Z" fill="#27353e"/>
+        <path d="M-11,48 Q6,42 22,51 Q23,59 -12,58 Z" fill="#3a261b"/>
+      </g>
+    </g>
+
+    <g id="torsoB" transform="translate(0,-108)">
+      <g id="armLB" transform="translate(-34,-108)">
+        <circle id="capLB" cx="0" cy="2" r="10.5" fill="#c7591d"/>
+        <path id="slvLB" d="M-10,2 L10,2 L9,48 L-9,48 Z" fill="#c7591d"/>
+        <g id="elbowLB" transform="translate(0,44)">
+          <path d="M-8,0 L8,0 L7,44 L-7,44 Z" fill="url(#skinG)"/>
+          <path d="M-8,42 C-10,56 9,58 10,44 Z" fill="url(#skinG)"/>
+        </g>
+      </g>
+
+      <path d="M-38,-122 Q0,-130 38,-122 L46,16 Q0,24 -46,16 Z" id="tunicB" fill="url(#kurtaG)"/>
+      <path d="M-17,-123 L0,-92 L17,-123" fill="#f7ebd6"/>
+      <line id="placketB" x1="0" y1="-92" x2="0" y2="-48"/><path id="palluB" d="M-36,-122 L28,16 L46,16 L-12,-124 Z" fill="#1e6f78" style="display:none"/><path id="apronB" d="M-28,-70 L28,-70 L32,18 L-32,18 Z" fill="#f7f4ec" style="display:none"/>
+      <rect x="-12" y="-140" width="24" height="24" rx="8" fill="#cf8d60"/>
+
+      <g id="headB" transform="translate(0,-134)">
+        <circle cx="-50" cy="-50" r="10" fill="#d59263"/>
+        <circle cx="50" cy="-50" r="10" fill="#d59263"/>
+        <path d="M-49,-56 C-50,-112 50,-112 49,-56 C49,-14 28,4 3,4 C-26,4 -49,-14 -49,-56 Z" fill="url(#skinG)"/>
+        <ellipse cx="-24" cy="-35" rx="10" ry="6" fill="rgba(219,104,88,0.28)" stroke="none"/>
+        <ellipse cx="32" cy="-35" rx="10" ry="6" fill="rgba(219,104,88,0.28)" stroke="none"/>
+        <path d="M-51,-60 C-53,-118 52,-122 50,-62 C36,-86 12,-76 -6,-88 C-22,-74 -36,-80 -51,-60 Z" fill="#1f1a18"/>
+
+        <g transform="translate(-13,-55)">
+          <ellipse cx="0" cy="0" rx="12" ry="11" fill="#fff"/>
+          <circle id="pupilLB" cx="3" cy="0" r="5" fill="#1b1512"/>
+          <circle cx="5" cy="-2" r="1.8" fill="#fff" stroke="none"/>
+          <rect id="lidLB" x="-13" y="-12" width="26" height="0" fill="#e2a579" stroke="none"/>
+        </g>
+        <g transform="translate(22,-55)">
+          <ellipse cx="0" cy="0" rx="12" ry="11" fill="#fff"/>
+          <circle id="pupilRB" cx="3" cy="0" r="5" fill="#1b1512"/>
+          <circle cx="5" cy="-2" r="1.8" fill="#fff" stroke="none"/>
+          <rect id="lidRB" x="-13" y="-12" width="26" height="0" fill="#e2a579" stroke="none"/>
+        </g>
+
+        <path d="M6,-51 Q15,-38 5,-35" fill="none" stroke="#9e623d" stroke-width="3"/>
+        <path id="stacheB" d="M-11,-31 Q4,-38 19,-31 Q8,-27 4,-30 Q0,-27 -11,-31 Z" fill="#1f1a18"/><circle id="bunB" cx="-44" cy="-84" r="20" fill="#1f1a18" style="display:none"/><circle id="bindiB" cx="4" cy="-67" r="4.2" fill="#b81d24" stroke="none" style="display:none"/><g id="glassesB" fill="none" stroke="#231f20" stroke-width="3" style="display:none"><circle cx="-13" cy="-55" r="14"/><circle cx="22" cy="-55" r="14"/><line x1="1" y1="-55" x2="8" y2="-55"/></g><path id="capB" d="M-50,-74 Q0,-122 50,-74 L64,-68 L-50,-68 Z" fill="#8b7d5b" style="display:none"/>
+        <path id="browLB" d="M-26,-72 L-2,-72" stroke="#1f1a18" stroke-width="5.2"/>
+        <path id="browRB" d="M10,-72 L34,-72" stroke="#1f1a18" stroke-width="5.2"/>
+
+        <g id="mouthWrapB" transform="translate(4,-16)">
+          <path id="mClosedB" d="M-12,0 Q0,3 12,0" fill="none" stroke="#5d1a1a" stroke-width="3.6"/>
+          <g id="mOpenB" style="display:none">
+            <path id="mCavityB" d="M-13,-2 Q0,-4 13,-2 Q12,11 0,12 Q-12,11 -13,-2 Z" fill="#5d1a1a"/>
+            <rect x="-10" y="-2" width="20" height="4.2" rx="1.5" fill="#fff" stroke="none"/>
+            <ellipse id="mTongueB" cx="0" cy="8" rx="7.5" ry="3.5" fill="#df7373" stroke="none"/>
+          </g>
+          <ellipse id="mRoundB" cx="0" cy="1" rx="6.5" ry="7.5" fill="#5d1a1a" style="display:none"/>
+        </g>
+      </g>
+
+      <g id="armRB" transform="translate(34,-108)">
+        <circle id="capRB" cx="0" cy="2" r="10.5" fill="#eb7a34"/>
+        <path id="slvRB" d="M-10,2 L10,2 L9,48 L-9,48 Z" fill="#eb7a34"/>
+        <g id="elbowRB" transform="translate(0,44)">
+          <path d="M-8,0 L8,0 L7,44 L-7,44 Z" fill="url(#skinG)"/>
+          <g transform="translate(0,43)">
+            <path id="handOpenB" d="M-7,0 C-11,10 -6,21 3,20 C12,19 15,10 11,2 L16,-6 L11,-8 L5,0 Z" fill="url(#skinG)"/>
+            <path id="handPointB" d="M-7,0 C-10,12 2,17 9,10 L24,-4 L19,-9 L6,1 Z" fill="url(#skinG)" style="display:none"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g id="clueCard" style="display:none">
+    <rect x="0" y="0" width="1280" height="720" fill="rgba(28,20,14,0.68)"/>
+    <rect x="350" y="135" width="580" height="450" rx="12" fill="#fbf3df" stroke="#3b281a" stroke-width="5"/>
+    <line x1="400" y1="225" x2="880" y2="225" stroke="#8b6d52" stroke-width="3"/>
+    <line x1="400" y1="295" x2="880" y2="295" stroke="#c9b49a" stroke-width="2"/>
+    <line x1="400" y1="360" x2="880" y2="360" stroke="#c9b49a" stroke-width="2"/>
+    <line x1="400" y1="425" x2="820" y2="425" stroke="#c9b49a" stroke-width="2"/>
+    <text id="clueTitle" x="640" y="198" text-anchor="middle" font-size="34" font-weight="700" fill="#2b1f1a">रसीद / बहीखाता</text>
+    <text id="clueLine" x="640" y="342" text-anchor="middle" font-size="28" fill="#3a2a1f">सबूत</text>
+    <circle cx="790" cy="495" r="52" fill="none" stroke="#b3261e" stroke-width="6"/>
+    <text x="790" y="504" text-anchor="middle" font-size="22" font-weight="700" fill="#b3261e">मुहर</text>
+  </g>
+</svg>
+<script>
+const SHOTS = {
+  wide:   "0 0 1280 720",
+  medium: "210 70 860 484"
+};
+const EMOTIONS = {
+  warm:  { brow: 0,  tilt: 0 },
+  angry: { brow: 8,  tilt: -4 },
+  sad:   { brow: -6, tilt: 6 },
+  laugh: { brow: -4, tilt: -5 }
+};
+
+function applyActor(id, pose) {
+  const {
+    x, facing = 1, state = "idle", emotion = "warm",
+    t = 0, talk = 0, viseme = "closed", hand = "open",
+    tunic = "url(#kurtaG)", mustache = true, bindi = false,
+    pallu = false, glasses = false, cap = false, apron = false
+  } = pose;
+  const g = (name) => document.getElementById(name + id);
+  const e = EMOTIONS[emotion] || EMOTIONS.warm;
+  const walk = state === "walk" ? Math.sin(t * 9) : 0;
+  const breath = Math.sin(t * 2.4 + (id === "B" ? 1.4 : 0)) * 1.8;
+  const bob = state === "walk" ? Math.abs(walk) * 6 : (state === "laugh" ? Math.abs(Math.sin(t * 14)) * 7 : 0);
+  const nod = state === "talk" ? Math.sin(t * 7.5) * 4 * talk : 0;
+  const lean = state === "talk" ? 3 * talk : (state === "walk" ? 5 : 0);
+
+  g("shadow").setAttribute("cx", x);
+  g("actor").setAttribute("transform", `translate(${x},${572 - bob}) scale(${facing},1)`);
+  g("torso").setAttribute("transform", `translate(0,${-108 + breath}) rotate(${lean})`);
+
+  g("tunic").setAttribute("fill", tunic);
+  ["capL", "slvL", "capR", "slvR"].forEach((k) => g(k).setAttribute("fill", tunic));
+  g("placket").style.display = pallu ? "none" : "inline";
+  g("pallu").style.display   = pallu ? "inline" : "none";
+  g("bun").style.display     = pallu ? "inline" : "none";
+  g("apron").style.display   = apron ? "inline" : "none";
+  g("stache").style.display  = mustache ? "inline" : "none";
+  g("bindi").style.display   = bindi ? "inline" : "none";
+  g("glasses").style.display = glasses ? "inline" : "none";
+  g("cap").style.display     = cap ? "inline" : "none";
+
+  g("legL").setAttribute("transform", `translate(-18,-108) rotate(${walk * 25})`);
+  g("kneeL").setAttribute("transform", `translate(0,52) rotate(${walk < 0 ? -walk * 32 : 4})`);
+  g("legR").setAttribute("transform", `translate(18,-108) rotate(${-walk * 25})`);
+  g("kneeR").setAttribute("transform", `translate(0,52) rotate(${walk > 0 ? walk * 32 : 4})`);
+
+  const armR = state === "talk" ? -28 + Math.sin(t * 6.5) * 14 * talk : walk * 20;
+  const elbR = state === "talk" ? -62 - Math.sin(t * 9) * 20 * talk : -10;
+  g("armR").setAttribute("transform", `translate(34,-108) rotate(${armR})`);
+  g("elbowR").setAttribute("transform", `translate(0,44) rotate(${elbR})`);
+  g("armL").setAttribute("transform", `translate(-34,-108) rotate(${state === "talk" ? 7 : -walk * 20})`);
+  g("elbowL").setAttribute("transform", `translate(0,44) rotate(${state === "talk" ? -18 : -10})`);
+
+  g("handOpen").style.display  = hand === "open"  ? "inline" : "none";
+  g("handPoint").style.display = hand === "point" ? "inline" : "none";
+
+  g("head").setAttribute("transform", `translate(0,-134) rotate(${e.tilt + nod})`);
+  const lift = state === "talk" ? talk * 3.5 : 0;
+  g("browL").setAttribute("d", `M-26,${-72 - e.brow/2 - lift} L-2,${-72 + e.brow/2 - lift}`);
+  g("browR").setAttribute("d", `M10,${-72 + e.brow/2 - lift} L34,${-72 - e.brow/2 - lift}`);
+
+  const gaze = Math.sin(t * 1.1 + (id === "B" ? 1.1 : 0)) > 0.8 ? 1.0 : 4.2;
+  g("pupilL").setAttribute("cx", gaze);
+  g("pupilR").setAttribute("cx", gaze);
+
+  const offset = id === "B" ? 1.6 : 0;
+  const blink = ((t + offset) % 3.7) > 3.58 ? 24 : 0;
+  g("lidL").setAttribute("height", blink);
+  g("lidR").setAttribute("height", blink);
+
+  const v = state === "laugh" ? "open" : (state === "talk" ? viseme : "closed");
+  g("mClosed").style.display = v === "closed" ? "inline" : "none";
+  g("mRound").style.display  = v === "round"  ? "inline" : "none";
+  g("mOpen").style.display   = (v === "open" || v === "wide") ? "inline" : "none";
+  if (v === "wide") {
+    g("mCavity").setAttribute("d", "M-16,-2 Q0,-3 16,-2 Q14,6 0,6 Q-14,6 -16,-2 Z");
+    g("mTongue").setAttribute("cy", "4");
+  } else if (v === "open") {
+    g("mCavity").setAttribute("d", "M-13,-2 Q0,-4 13,-2 Q12,12 0,13 Q-12,12 -13,-2 Z");
+    g("mTongue").setAttribute("cy", "8");
+  }
+}
+
+window.setScene = ({ shot = "medium", setting = "room", clueText = "", actorA, actorB }) => {
+  const cc = document.getElementById("clueCard");
+  cc.style.display = clueText ? "inline" : "none";
+  if (clueText) document.getElementById("clueLine").textContent = clueText;
+  document.getElementById("stage").setAttribute("viewBox", SHOTS[shot] || SHOTS.medium);
+  ["room", "lane", "office"].forEach((k) => {
+    document.getElementById("bg_" + k).style.display = k === setting ? "inline" : "none";
+  });
+  if (actorA) applyActor("A", actorA);
+  if (actorB) applyActor("B", actorB);
+};
+
+window.setPose = (pose) => window.setScene({ shot: pose.shot || "medium", actorA: pose });
+</script>
+</body>
+</html>

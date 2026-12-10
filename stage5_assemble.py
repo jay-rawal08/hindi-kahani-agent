@@ -55,8 +55,10 @@ for scene in scenes:
     current_time += hi_dur
 
     # Collect EN and ES audio files for full dubbed tracks
-    en_audio_list.append(f"file '{os.path.abspath(scene['audio']['en']['file'])}'")
-    es_audio_list.append(f"file '{os.path.abspath(scene['audio']['es']['file'])}'")
+    if 'en' in scene['audio']:
+        en_audio_list.append(f"file '{os.path.abspath(scene['audio']['en']['file'])}'")
+    if 'es' in scene['audio']:
+        es_audio_list.append(f"file '{os.path.abspath(scene['audio']['es']['file'])}'")
 
 # Write concat lists and SRT subtitles
 with open("output/concat_hi.txt", "w") as f:
@@ -107,74 +109,75 @@ subprocess.run([
 print(f"Created YouTube 16:9 Master with Background Music: {yt_master}")
 
 # 3. Concatenate Full English & Spanish Dubbed Audio Tracks
-for lang, lst in [("en", en_audio_list), ("es", es_audio_list)]:
-    txt_path = f"output/concat_{lang}.txt"
-    mp3_out = f"output/full_dub_{lang}.mp3"
-    with open(txt_path, "w") as f:
-        f.write("\n".join(lst))
+if os.getenv('ENABLE_DUBS', '0') == '1':
+    for lang, lst in [("en", en_audio_list), ("es", es_audio_list)]:
+        txt_path = f"output/concat_{lang}.txt"
+        mp3_out = f"output/full_dub_{lang}.mp3"
+        with open(txt_path, "w") as f:
+            f.write("\n".join(lst))
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "concat", "-safe", "0", "-i", txt_path,
+            "-c", "copy", mp3_out
+        ], check=True)
+    print("Created full English & Spanish dubbed audio tracks (output/full_dub_en.mp3, output/full_dub_es.mp3)")
+
+    # 4. Create 1:1 Square Facebook Master (1080x1080 with blurred background fill)
+    fb_master = "output/final_facebook_square.mp4"
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error",
-        "-f", "concat", "-safe", "0", "-i", txt_path,
-        "-c", "copy", mp3_out
+        "-i", yt_master,
+        "-vf", "split[bg][fg];[bg]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,boxblur=20:5[bg_blur];[fg]scale=1080:-2[fg_scaled];[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-c:a", "copy", fb_master
     ], check=True)
-print("Created full English & Spanish dubbed audio tracks (output/full_dub_en.mp3, output/full_dub_es.mp3)")
+    print(f"Created Facebook 1:1 Square Master: {fb_master}")
 
-# 4. Create 1:1 Square Facebook Master (1080x1080 with blurred background fill)
-fb_master = "output/final_facebook_square.mp4"
-subprocess.run([
-    "ffmpeg", "-y", "-loglevel", "error",
-    "-i", yt_master,
-    "-vf", "split[bg][fg];[bg]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,boxblur=20:5[bg_blur];[fg]scale=1080:-2[fg_scaled];[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2",
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-    "-c:a", "copy", fb_master
-], check=True)
-print(f"Created Facebook 1:1 Square Master: {fb_master}")
+    # 5. Create 9:16 Viral YouTube Short Cliffhanger (1080x1920, ~45 seconds from mid-story crisis)
+    yt_short = "output/final_youtube_short.mp4"
+    mid_start = max(1, len(scenes) // 2 - 2)
+    short_concat_lines = [concat_list_hi[i] for i in range(mid_start, min(mid_start + 4, len(concat_list_hi)))]
+    with open("output/concat_short.txt", "w") as f:
+        f.write("\n".join(short_concat_lines))
 
-# 5. Create 9:16 Viral YouTube Short Cliffhanger (1080x1920, ~45 seconds from mid-story crisis)
-yt_short = "output/final_youtube_short.mp4"
-mid_start = max(1, len(scenes) // 2 - 2)
-short_concat_lines = [concat_list_hi[i] for i in range(mid_start, min(mid_start + 4, len(concat_list_hi)))]
-with open("output/concat_short.txt", "w") as f:
-    f.write("\n".join(short_concat_lines))
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-f", "concat", "-safe", "0", "-i", "output/concat_short.txt",
+        "-c", "copy", "output/raw_short.mp4"
+    ], check=True)
 
-subprocess.run([
-    "ffmpeg", "-y", "-loglevel", "error",
-    "-f", "concat", "-safe", "0", "-i", "output/concat_short.txt",
-    "-c", "copy", "output/raw_short.mp4"
-], check=True)
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-i", "output/raw_short.mp4",
+        "-t", "55",
+        "-vf", "split[bg][fg];[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:8[bg_blur];[fg]scale=1080:-2[fg_scaled];[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-c:a", "aac", "-b:a", "192k", yt_short
+    ], check=True)
+    print(f"Created 9:16 Viral YouTube Short Cliffhanger: {yt_short}")
 
-subprocess.run([
-    "ffmpeg", "-y", "-loglevel", "error",
-    "-i", "output/raw_short.mp4",
-    "-t", "55",
-    "-vf", "split[bg][fg];[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:8[bg_blur];[fg]scale=1080:-2[fg_scaled];[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2",
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-    "-c:a", "aac", "-b:a", "192k", yt_short
-], check=True)
-print(f"Created 9:16 Viral YouTube Short Cliffhanger: {yt_short}")
+    # 6. Generate High-CTR Split-Screen Viral Thumbnail (1280x720)
+    thumb_path = "output/thumbnail.jpg"
+    img_left = Image.open("output/images/scene_01.jpg").resize((640, 720))
+    # Pick dramatic Act 3 crisis frame (~55% through the story) for the right side
+    mid_idx = max(2, int(len(scenes) * 0.55))
+    right_file = f"output/images/scene_{mid_idx:02d}.jpg" if os.path.exists(f"output/images/scene_{mid_idx:02d}.jpg") else "output/images/scene_02.jpg"
+    img_right = Image.open(right_file).resize((640, 720))
 
-# 6. Generate High-CTR Split-Screen Viral Thumbnail (1280x720)
-thumb_path = "output/thumbnail.jpg"
-img_left = Image.open("output/images/scene_01.jpg").resize((640, 720))
-# Pick dramatic Act 3 crisis frame (~55% through the story) for the right side
-mid_idx = max(2, int(len(scenes) * 0.55))
-right_file = f"output/images/scene_{mid_idx:02d}.jpg" if os.path.exists(f"output/images/scene_{mid_idx:02d}.jpg") else "output/images/scene_02.jpg"
-img_right = Image.open(right_file).resize((640, 720))
+    canvas = Image.new("RGB", (1280, 720))
+    canvas.paste(img_left, (0, 0))
+    canvas.paste(img_right, (640, 0))
 
-canvas = Image.new("RGB", (1280, 720))
-canvas.paste(img_left, (0, 0))
-canvas.paste(img_right, (640, 0))
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle([0, 0, 1279, 719], outline="#FFD700", width=16)
+    draw.line([(640, 0), (640, 720)], fill="#FFFFFF", width=10)
 
-draw = ImageDraw.Draw(canvas)
-draw.rectangle([0, 0, 1279, 719], outline="#FFD700", width=16)
-draw.line([(640, 0), (640, 720)], fill="#FFFFFF", width=10)
+    draw.rectangle([40, 560, 1240, 685], fill="#D90429", outline="#FFD700", width=6)
+    font_path = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+    font = ImageFont.truetype(font_path, 58) if os.path.exists(font_path) else ImageFont.load_default()
+    hook_text = script_data.get("thumbnail_hindi_text") or manifest.get("thumbnail_hindi_text", "गरीब की अनोखी कहानी")
+    draw.text((640, 622), hook_text, font=font, fill="#FFFFFF", anchor="mm")
 
-draw.rectangle([40, 560, 1240, 685], fill="#D90429", outline="#FFD700", width=6)
-font_path = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
-font = ImageFont.truetype(font_path, 58) if os.path.exists(font_path) else ImageFont.load_default()
-hook_text = script_data.get("thumbnail_hindi_text") or manifest.get("thumbnail_hindi_text", "गरीब की अनोखी कहानी")
-draw.text((640, 622), hook_text, font=font, fill="#FFFFFF", anchor="mm")
-
-canvas.save(thumb_path, quality=95)
-print(f"Created Viral Thumbnail: {thumb_path}")
-print("\nSUCCESS! Stage 5 Complete. All masters (16:9 YouTube, 9:16 Short, 1:1 Facebook, Thumbnail) are ready!")
+    canvas.save(thumb_path, quality=95)
+    print(f"Created Viral Thumbnail: {thumb_path}")
+    print("\nSUCCESS! Stage 5 Complete. All masters (16:9 YouTube, 9:16 Short, 1:1 Facebook, Thumbnail) are ready!")

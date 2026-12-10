@@ -1,165 +1,78 @@
 {
   "genres": [
     {
-      "name": "Street Food & Village Business (Garib Ka Dhaba / Momos / 10-Rupee Thali)",
+      "name": "RWA / Society Politics",
       "hooks": [
-        "Foggy evening market stall with hot steamed Momos and fiery red chutney",
-        "Scorching summer afternoon selling chilled earthen-pot Matka Lassi",
-        "Biting winter morning with steaming Makke ki Roti and Sarson ka Saag",
-        "Humble 10-Rupee Ghar-Jaisi Thali stall outside a busy government hospital"
+        "Maintenance receipt mismatch at the society gate"
       ],
       "heroes": [
-        "An orphaned elder sister raising her younger sister to become a doctor",
-        "A widowed mother running a small tea and pakora stall outside a railway station",
-        "A humble village father saving every rupee for his daughter's IAS coaching"
+        "Middle-class flat owner who keeps every receipt"
       ],
       "conflicts": [
-        "A jealous street competitor secretly mixes dirt or chilli into their food",
-        "A ruthless village Seth sets fire to their stall to grab their spot",
-        "An arrogant rich man crashes his car into the poor vendor's cart and humiliates them"
+        "Society secretary inflating repair bills"
       ],
       "climaxes": [
-        "A poor beggar woman whom the heroine fed for free reveals she is the city's wealthiest philanthropist",
-        "Hidden CCTV camera footage from a nearby shop exposes the competitor sabotaging the food",
-        "Stranded wealthy travelers rescued by the vendor return to build them a grand restaurant"
+        "Stamped vendor invoice exposes the cut in front of residents"
       ]
     },
     {
-      "name": "Magical Object Moral Tale (Jadui Tiffin / Jadui Matka / Jadui Chappal)",
+      "name": "Deposit / Broker Trap",
       "hooks": [
-        "A glowing golden Jadui Tiffin Box discovered under an ancient banyan tree",
-        "A mystical clay Jadui Matka that multiplies delicious food only for kind-hearted people",
-        "An enchanted pair of silver Jadui Chappals left behind by a mysterious traveler"
+        "Landlord invents paint and damage deductions on move-out day"
       ],
       "heroes": [
-        "A kind-hearted poor woodcutter who shares his last meal with hungry animals",
-        "A gentle village girl mistreated by her greedy step-family",
-        "A blind grandmother who blesses every traveler passing her hut"
+        "Salaried tenant who kept move-in photos and rent ledger"
       ],
       "conflicts": [
-        "A greedy neighbor steals the magical object at midnight to become rich overnight",
-        "A cruel landlord confiscates the magic pot and forces villagers to pay gold for water",
-        "A selfish relative breaks the golden rule of the magic box out of pure greed"
+        "Broker and landlord stalling the security deposit"
       ],
       "climaxes": [
-        "The magical object turns all stolen gold into worthless stones until the thief confesses publicly",
-        "The magic pot floods the greedy landlord's mansion with mud until he returns villagers' land",
-        "Impressed by the hero's selflessness, the magical spirit grants permanent prosperity to the entire village"
+        "Signed inventory sheet forces full refund"
       ]
     },
     {
-      "name": "Village Suspense & Undercover Justice (Rahasyamay Gaon / Inspector Vikram)",
+      "name": "Clinic / Lab Bill",
       "hooks": [
-        "A mysterious new Momo vendor arrives in Sitamgarh village with a hidden agenda",
-        "A secret memory chip hidden inside an ancient temple wall during a royal wedding",
-        "A midnight train robbery where a silent passenger notices a crucial tattoo clue"
+        "Duplicate test charges on a discharge summary"
       ],
       "heroes": [
-        "Undercover Police Inspector Vikram disguised as a humble village tea seller",
-        "A brave young lawyer returning to his ancestral village in disguise to solve a disappearance",
-        "An honest schoolteacher who uncovers forged land deeds in the panchayat office"
+        "Daughter checking every line item before paying"
       ],
       "conflicts": [
-        "A ruthless land mafia boss frames an innocent villager for stealing a diamond necklace",
-        "A corrupt contractor kidnaps the key witness before the court hearing",
-        "A scheming relative poisons the village well to force poor farmers to sell their land"
+        "Billing desk pushing an unrequested package"
       ],
       "climaxes": [
-        "Inspector Vikram reveals his police badge at the wedding mandap and plays the hidden camera proof",
-        "The villain's own live microphone accidentally broadcasts his confession to the entire village",
-        "A loyal village boy brings the recovered memory chip to court just in time to jail the mafia"
+        "Lab slip timestamp proves the test never ran"
       ]
     },
     {
-      "name": "Amir vs. Garib & Family Sacrifice (Saas-Bahu / Sister's Sacrifice / IAS Dream)",
+      "name": "Coaching / Exam Trap",
       "hooks": [
-        "A newlywed bride from a poor village entering an arrogant billionaire's mansion",
-        "A family wedding where a poor brother is thrown out because of his torn kurta",
-        "A rainy exam morning where an elder brother pedals 20 km on a broken bicycle"
+        "Guaranteed-batch fee receipt hides a non-refundable clause"
       ],
       "heroes": [
-        "A hardworking young daughter-in-law who secretly cares for her paralyzed father-in-law",
-        "An elder brother who works double shifts at a brick kiln so his sister becomes an IAS officer",
-        "A humble servant treated like an outcast by a wealthy businessman's spoiled children"
+        "Student comparing the brochure with the stamped receipt"
       ],
       "conflicts": [
-        "A scheming sister-in-law plants stolen gold bangles inside the poor bride's suitcase",
-        "A greedy son plans to trick his elderly parents into signing away their house",
-        "Arrogant in-laws demand a huge dowry or threaten to throw the bride out in a storm"
+        "Counsellor shifting blame after batch cancellation"
       ],
       "climaxes": [
-        "The younger sister arrives at the mansion in uniform as the newly appointed District Collector (IAS)",
-        "The elderly father reveals he already transferred the property to the kind daughter-in-law",
-        "The arrogant son loses his business in a scam and is rescued by the servant he insulted"
+        "Batch attendance register proves classes never started"
       ]
     },
     {
-      "name": "Supernatural Karma & Haunted Village Myth (Bhootiya Haveli / Cursed Well)",
+      "name": "Wedding / Caterer Ledger",
       "hooks": [
-        "An abandoned 100-year-old Haveli where glowing green lanterns appear every Amavasya night",
-        "A cursed banyan tree at the village border that traps anyone carrying stolen wealth",
-        "A mysterious ghost bride who stops travelers at midnight asking for justice"
+        "Extra plate count added after midnight dinner"
       ],
       "heroes": [
-        "An honest village priest's son who refuses to fear the dark when helping a lost child",
-        "A fearless young doctor posted to a remote haunted village clinic",
-        "A kind widow who lights a diya every night at the haunted crossroads"
+        "Uncle who counted sealed plate stacks with the guard"
       ],
       "conflicts": [
-        "A greedy moneylender murders an innocent farmer and hides the deed inside the haunted haveli",
-        "Three arrogant city youths mock village traditions and steal an ancient idol from the temple",
-        "A cruel step-uncle locks an orphan inside the cursed haveli to steal his inheritance"
+        "Caterer demanding cash before releasing utensils"
       ],
       "climaxes": [
-        "The spirit of the wronged farmer traps the moneylender inside the haveli until he confesses to the police",
-        "The cursed well turns drinking water into bitter ash until the stolen temple idol is returned",
-        "What villagers thought was a ghost turns out to be a clever trap exposing the greedy uncle"
-      ]
-    },
-    {
-      "name": "Modern Scam & Tech Justice (Fake Baba / QR Fraud / Digital Evidence)",
-      "hooks": [
-        "A viral fake Tantrik Baba's ashram performing rigged chemical miracles to loot villagers",
-        "A slick city fraudster tricking illiterate farmers with fake QR code payment screenshots",
-        "A fake charity medical camp swapping genuine medicines with chalk pills"
-      ],
-      "heroes": [
-        "A cyber-smart village college student who exposes scams using his smartphone",
-        "An honest bank manager transferred to a rural branch to protect farmers' savings",
-        "A brave female journalist going undercover inside a fake godman's ashram"
-      ],
-      "conflicts": [
-        "The fake Baba convinces a gullible father to hand over his daughter's wedding savings",
-        "A scammer clones an elderly retired teacher's thumbprint to empty his pension account",
-        "Goons surround the young student and try to smash his phone before he uploads the proof"
-      ],
-      "climaxes": [
-        "The student live-streams the fake Baba's hidden chemical tricks to the whole village and police",
-        "Digital bank timestamps and GPS tower logs trap the fraudster red-handed at the ATM",
-        "The recovered pension money saves the village school and sends the scam gang to prison"
-      ]
-    },
-    {
-      "name": "Festival & Seasonal Special (Diwali / Holi / Monsoon Flood Rescue)",
-      "hooks": [
-        "Diwali night when a poor potter's handmade clay diyas remain unsold in the rain",
-        "A massive monsoon flood cutting off the village bridge on Raksha Bandhan night",
-        "Holi festival morning when a lonely orphan boy watches other kids play with colors"
-      ],
-      "heroes": [
-        "A poor artisan who gives away his last clay diyas to light up an orphanage",
-        "A brave young boatman risking his life in raging floodwaters to rescue stranded villagers",
-        "A retired army soldier who turns his small courtyard into a home for abandoned elders"
-      ],
-      "conflicts": [
-        "A wealthy shopkeeper mocks the potter's handmade diyas while selling imported lights",
-        "A selfish boat owner demands gold jewelry from flood victims before letting them board",
-        "A sudden dam breach threatens to wash away the village school children"
-      ],
-      "climaxes": [
-        "A famous film director films a scene at the glowing orphanage, buying all the potter's diyas for lakhs",
-        "The District Magistrate honors the brave boatman with a bravery medal and permanent job",
-        "The entire village celebrates Diwali together at the retired soldier's courtyard"
+        "Guard tally sheet cuts the inflated bill in half"
       ]
     }
   ]

@@ -1,53 +1,77 @@
-import os
-for d in ["output/audio/hi", "output/audio/en", "output/audio/es"]:
-    os.makedirs(d, exist_ok=True)
-import os
-import json
 import asyncio
+import json
+import os
+import re
 import edge_tts
 from mutagen.mp3 import MP3
 
-# Clean, reliable neural voices with safe rate adjustments
+ENABLE_DUBS = os.getenv("ENABLE_DUBS", "0") == "1"
+
 VOICE_MAP = {
     "hi": {
-        "Narrator": ("hi-IN-MadhurNeural", "+0%"),
-        "Heroine":  ("hi-IN-SwaraNeural", "+3%"),
-        "Elder":    ("hi-IN-SwaraNeural", "-8%"),
-        "Villain":  ("hi-IN-MadhurNeural", "+6%"),
+        "Narrator": ("hi-IN-MadhurNeural", "+0%", "-2Hz"),
+        "Heroine":  ("hi-IN-SwaraNeural", "+3%", "+2Hz"),
+        "Elder":    ("hi-IN-MadhurNeural", "-10%", "-18Hz"),
+        "Villain":  ("hi-IN-MadhurNeural", "+5%", "-14Hz"),
     },
     "en": {
-        "Narrator": ("en-US-ChristopherNeural", "+0%"),
-        "Heroine":  ("en-US-JennyNeural", "+3%"),
-        "Elder":    ("en-US-AriaNeural", "-8%"),
-        "Villain":  ("en-US-GuyNeural", "+6%"),
+        "Narrator": ("en-US-ChristopherNeural", "+0%", "+0Hz"),
+        "Heroine":  ("en-US-JennyNeural", "+3%", "+0Hz"),
+        "Elder":    ("en-US-AriaNeural", "-8%", "+0Hz"),
+        "Villain":  ("en-US-GuyNeural", "+5%", "+0Hz"),
     },
     "es": {
-        "Narrator": ("es-MX-JorgeNeural", "+0%"),
-        "Heroine":  ("es-MX-DaliaNeural", "+3%"),
-        "Elder":    ("es-ES-ElviraNeural", "-8%"),
-        "Villain":  ("es-ES-AlvaroNeural", "+6%"),
-    }
+        "Narrator": ("es-MX-JorgeNeural", "+0%", "+0Hz"),
+        "Heroine":  ("es-MX-DaliaNeural", "+3%", "+0Hz"),
+        "Elder":    ("es-ES-ElviraNeural", "-8%", "+0Hz"),
+        "Villain":  ("es-ES-AlvaroNeural", "+5%", "+0Hz"),
+    },
 }
 
-async def generate_clip_with_retry(text, voice, rate, filepath, retries=5):
-    # Skip if already generated in a previous run
-    if os.path.exists(filepath) and os.path.getsize(filepath) > 1000:
-        audio = MP3(filepath)
-        return round(audio.info.length, 2)
+TYPO_FIXES = {"मंगाल": "बंगाल"}
+
+def clean_hindi_tts(text: str) -> str:
+    out = text or ""
+    for bad, good in TYPO_FIXES.items():
+        out = out.replace(bad, good)
+    out = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", out)
+    out = re.sub(r"[A-Za-z]+", " ", out)
+    out = re.sub(r"\s+", " ", out).strip()
+    return out or "हाँ, बात तो सुनो।"
+
+async def synthesize_with_words(text: str, voice: str, rate: str, pitch: str,
+                                mp3_path: str, words_path: str | None = None,
+                                retries: int = 5) -> float:
+    os.makedirs(os.path.dirname(mp3_path), exist_ok=True)
+    if os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 1000:
+        if words_path is None or os.path.exists(words_path):
+            return round(MP3(mp3_path).info.length, 2)
 
     for attempt in range(1, retries + 1):
         try:
-            communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-            await communicate.save(filepath)
-            audio = MP3(filepath)
-            await asyncio.sleep(0.3)  # Gentle pause to prevent rate-limiting
-            return round(audio.info.length, 2)
+            comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
+            words = []
+            with open(mp3_path, "wb") as audio_file:
+                async for chunk in comm.stream():
+                    if chunk["type"] == "audio":
+                        audio_file.write(chunk["data"])
+                    elif chunk["type"] == "WordBoundary" and words_path:
+                        words.append({
+                            "text": chunk["text"],
+                            "start": round(chunk["offset"] / 10_000_000, 3),
+                            "end": round((chunk["offset"] + chunk["duration"]) / 10_000_000, 3),
+                        })
+            if words_path:
+                with open(words_path, "w", encoding="utf-8") as wf:
+                    json.dump(words, wf, ensure_ascii=False)
+            await asyncio.sleep(0.25)
+            return round(MP3(mp3_path).info.length, 2)
         except Exception as e:
-            print(f"    [Retry {attempt}/{retries}] {filepath} hiccup: {e}")
+            print(f"  [Retry {attempt}/{retries}] {mp3_path}: {e}")
             await asyncio.sleep(2 * attempt)
-    raise RuntimeError(f"Failed to generate {filepath} after {retries} attempts.")
+    raise RuntimeError(f"Failed TTS for {mp3_path}")
 
-async def main():
+async def main() -> None:
     with open("output/current_script.json", "r", encoding="utf-8") as f:
         script = json.load(f)
 
@@ -57,48 +81,54 @@ async def main():
         "thumbnail_hindi_text": script["thumbnail_hindi_text"],
         "pinned_comment_hindi": script["pinned_comment_hindi"],
         "pinned_comment_english": script["pinned_comment_english"],
-        "scenes": []
+        "scenes": [],
     }
 
-    total_scenes = len(script["scenes"])
-    print(f"Generating multi-voice audio for {total_scenes} scenes across 3 languages (with retry protection)...")
+    langs = [("hi", "hindi_dialogue")]
+    if ENABLE_DUBS:
+        langs += [("en", "english_dialogue"), ("es", "spanish_dialogue")]
 
-    for scene in script["scenes"]:
+    scenes = script["scenes"]
+    for scene in scenes:
         num = scene["scene_number"]
-        speaker = scene.get("speaker", "Narrator")
+        speaker = scene.get("speaker", "Heroine")
         if speaker not in VOICE_MAP["hi"]:
-            speaker = "Narrator"
+            speaker = "Heroine"
 
-        scene_record = {
+        hi_text = clean_hindi_tts(scene["hindi_dialogue"])
+        scene_rec = {
             "scene_number": num,
             "act": scene["act"],
             "speaker": speaker,
             "emotion": scene["emotion"],
-            "visual_prompt": scene["visual_prompt"],
-            "hindi_dialogue": scene["hindi_dialogue"],
-            "english_dialogue": scene["english_dialogue"],
-            "spanish_dialogue": scene["spanish_dialogue"],
-            "audio": {}
+            "setting": scene.get("setting", "room"),
+            "action": scene.get("action", "talk"),
+            "hindi_dialogue": hi_text,
+            "english_dialogue": scene.get("english_dialogue", ""),
+            "spanish_dialogue": scene.get("spanish_dialogue", ""),
+            "audio": {},
         }
 
-        for lang, text_key in [("hi", "hindi_dialogue"), ("en", "english_dialogue"), ("es", "spanish_dialogue")]:
-            voice, rate = VOICE_MAP[lang][speaker]
-            filepath = f"output/audio/{lang}/scene_{num:02d}.mp3"
-            duration = await generate_clip_with_retry(scene[text_key], voice, rate, filepath)
-            scene_record["audio"][lang] = {
-                "file": filepath,
-                "duration": duration
-            }
+        for lang, key in langs:
+            voice, rate, pitch = VOICE_MAP[lang][speaker]
+            mp3_path = f"output/audio/{lang}/scene_{num:02d}.mp3"
+            words_path = f"output/audio/hi/scene_{num:02d}.words.json" if lang == "hi" else None
+            txt = hi_text if lang == "hi" else scene_rec[key]
+            dur = await synthesize_with_words(txt, voice, rate, pitch, mp3_path, words_path)
+            entry = {"file": mp3_path, "duration": dur}
+            if words_path:
+                entry["words"] = words_path
+            scene_rec["audio"][lang] = entry
 
-        manifest["scenes"].append(scene_record)
-        if num % 5 == 0 or num == total_scenes:
-            print(f"  Completed Scene {num}/{total_scenes} (Hindi duration: {scene_record['audio']['hi']['duration']}s)")
+        manifest["scenes"].append(scene_rec)
+        if num % 5 == 0 or num == len(scenes):
+            print(f"  Audio {num:02d}/{len(scenes)} ({scene_rec['audio']['hi']['duration']}s | {speaker})")
 
     with open("output/audio_manifest.json", "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
 
-    total_hi_sec = sum(s["audio"]["hi"]["duration"] for s in manifest["scenes"])
-    print(f"\nSUCCESS! Total Hindi Video Length: {round(total_hi_sec / 60, 2)} minutes ({round(total_hi_sec, 1)} seconds).")
+    mins = sum(s["audio"]["hi"]["duration"] for s in manifest["scenes"]) / 60.0
+    print(f"SUCCESS: Hindi audio ready ({mins:.2f} min)")
 
 if __name__ == "__main__":
     asyncio.run(main())

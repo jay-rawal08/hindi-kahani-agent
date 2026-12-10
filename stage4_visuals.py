@@ -1,246 +1,191 @@
-import os
-import io
 import json
-import time
 import math
-import wave
-import base64
-import shutil
-import urllib.parse
+import os
 import subprocess
-import requests
-import numpy as np
-from PIL import Image, ImageDraw
+from pathlib import Path
+from playwright.sync_api import sync_playwright
 
-if os.path.exists(".env"):
-    with open(".env", "r") as f:
-        for line in f:
-            if "=" in line:
-                k, v = line.strip().split("=", 1)
-                os.environ.setdefault(k, v.strip('"').strip("'"))
+FPS = 25
 
-CF_ACCOUNT_ID = os.environ.get("CF_ACCOUNT_ID", "")
-CF_API_TOKEN = os.environ.get("CF_API_TOKEN", "")
-HF_TOKEN = os.environ.get("HF_TOKEN", "")
+ROLE_PRESETS = {
+    "Villain":  {"tunic": "url(#kurtaG)", "mustache": True,  "bindi": False, "pallu": False, "glasses": False, "cap": False, "apron": False},
+    "Heroine":  {"tunic": "#2a7b88",      "mustache": False, "bindi": True,  "pallu": True,  "glasses": False, "cap": False, "apron": False},
+    "Elder":    {"tunic": "#5c6b73",      "mustache": True,  "bindi": False, "pallu": False, "glasses": True,  "cap": False, "apron": False},
+    "Narrator": {"tunic": "#8c6d46",      "mustache": True,  "bindi": False, "pallu": False, "glasses": False, "cap": True,  "apron": False},
+}
 
-with open("output/current_script.json", "r", encoding="utf-8") as f:
-    script = json.load(f)
+def short_clue(text: str, limit: int = 34) -> str:
+    words = (text or "").split()
+    out = ""
+    for w in words:
+        cand = f"{out} {w}".strip()
+        if len(cand) > limit:
+            break
+        out = cand
+    return (out + "…") if out and len(out) < len((text or "").strip()) else (out or (text or "")[:limit])
 
-with open("output/audio_manifest.json", "r", encoding="utf-8") as f:
-    manifest = json.load(f)
+def word_visemes(word: str) -> list[str]:
+    out = []
+    for ch in word:
+        if ch in "ओऔऊुूोौ":
+            out.append("round")
+        elif ch in "इईएऐिीेै":
+            out.append("wide")
+        elif ch in "अआा":
+            out.append("open")
+        elif ch in "पफबभम":
+            out.append("closed")
+    return out or ["open", "wide"]
 
-os.makedirs("output/images", exist_ok=True)
-os.makedirs("output/clips", exist_ok=True)
+def build_viseme_timeline(words_path: str | None) -> list[tuple[float, float, str]]:
+    if not words_path or not os.path.exists(words_path):
+        return []
+    with open(words_path, "r", encoding="utf-8") as f:
+        words = json.load(f)
+    spans = []
+    for w in words:
+        s, e = float(w["start"]), float(w["end"])
+        seq = word_visemes(w.get("text", ""))
+        step = max(0.05, (e - s) / len(seq))
+        for i, v in enumerate(seq):
+            spans.append((s + i * step, min(e, s + (i + 1) * step), v))
+    return spans
 
-def generate_free_image(visual_prompt, img_path, seed):
-    if os.path.exists(img_path) and os.path.getsize(img_path) > 15000:
-        return True
+def viseme_at(spans: list[tuple[float, float, str]], t: float) -> tuple[str, bool]:
+    for s, e, v in spans:
+        if s <= t <= e:
+            return v, v != "closed"
+    return "closed", False
 
-    clean_prompt = (
-        f"3D Pixar Disney style Indian animated movie still, expressive character face, "
-        f"vibrant cinematic lighting, rich details, 16:9 widescreen, {visual_prompt}"
-    )
+def map_emotion(raw: str) -> str:
+    text = (raw or "").lower()
+    if any(k in text for k in ("angr", "guss", "shout", "tense", "argue")):
+        return "angry"
+    if any(k in text for k in ("sad", "cry", "worr", "fear")):
+        return "sad"
+    if any(k in text for k in ("laugh", "happy", "joy")):
+        return "laugh"
+    return "warm"
 
-    if CF_ACCOUNT_ID and CF_API_TOKEN:
-        cf_models = [
-            "@cf/black-forest-labs/flux-1-schnell",
-            "@cf/stabilityai/stable-diffusion-xl-base-1.0"
-        ]
-        cf_headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
-        cf_host = ".".join(["api", "cloudflare", "com"])
-        for model in cf_models:
-            try:
-                cf_url = f"https://{cf_host}/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{model}"
-                payload = {"prompt": clean_prompt[:1000]}
-                if "flux" in model:
-                    payload["num_steps"] = 4
-                resp = requests.post(cf_url, headers=cf_headers, json=payload, timeout=60)
-                if resp.status_code == 200:
-                    ct = resp.headers.get("content-type", "")
-                    if "application/json" in ct:
-                        b64 = resp.json().get("result", {}).get("image")
-                        if b64:
-                            img = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
-                            img = img.resize((1280, 720), Image.Resampling.LANCZOS)
-                            img.save(img_path, format="JPEG", quality=92)
-                            return True
-                    elif len(resp.content) > 15000:
-                        img = Image.open(io.BytesIO(resp.content)).convert("RGB")
-                        img = img.resize((1280, 720), Image.Resampling.LANCZOS)
-                        img.save(img_path, format="JPEG", quality=92)
-                        return True
-                else:
-                    print(f"    [Cloudflare {model}] Status {resp.status_code}: {resp.text[:120]}")
-            except Exception as e:
-                print(f"    [Cloudflare {model}] Error: {e}")
-
-    if HF_TOKEN:
-        try:
-            hf_host = ".".join(["api-inference", "huggingface", "co"])
-            hf_url = f"https://{hf_host}/models/black-forest-labs/FLUX.1-schnell"
-            resp = requests.post(
-                hf_url,
-                headers={"Authorization": f"Bearer {HF_TOKEN}"},
-                json={"inputs": clean_prompt[:500]},
-                timeout=60
-            )
-            if resp.status_code == 200 and len(resp.content) > 15000:
-                img = Image.open(io.BytesIO(resp.content)).convert("RGB")
-                img = img.resize((1280, 720), Image.Resampling.LANCZOS)
-                img.save(img_path, format="JPEG", quality=92)
-                return True
-        except Exception as e:
-            print(f"    [HF Serverless] Error: {e}")
-
-    encoded_prompt = urllib.parse.quote(clean_prompt[:400])
-    poll_host = ".".join(["image", "pollinations", "ai"])
-    poll_url = f"https://{poll_host}/prompt/{encoded_prompt}?width=1280&height=720&seed={seed}&nologo=true"
-    try:
-        resp = requests.get(poll_url, timeout=45)
-        if resp.status_code == 200 and len(resp.content) > 15000:
-            img = Image.open(io.BytesIO(resp.content)).convert("RGB")
-            img = img.resize((1280, 720), Image.Resampling.LANCZOS)
-            img.save(img_path, format="JPEG", quality=92)
-            return True
-    except Exception:
-        pass
-
-    return False
-
-def get_audio_amplitude_envelope(mp3_path, total_frames):
-    temp_wav = "/tmp/temp_scene_amp.wav"
-    try:
-        subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-i", mp3_path, "-ac", "1", "-ar", "8000", temp_wav],
-            check=True
-        )
-        with wave.open(temp_wav, "rb") as wf:
-            raw = wf.readframes(wf.getnframes())
-            samples = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
-
-        if len(samples) == 0:
-            return np.zeros(total_frames)
-
-        samples = np.abs(samples)
-        max_val = np.percentile(samples, 98) + 1e-5
-        samples = np.clip(samples / max_val, 0.0, 1.0)
-
-        chunks = np.array_split(samples, total_frames)
-        return np.array([float(np.mean(c)) if len(c) > 0 else 0.0 for c in chunks])
-    except Exception:
-        t = np.arange(total_frames)
-        return np.abs(np.sin(t * 0.45)) * 0.7
-
-def render_animated_character_clip(img_path, audio_path, clip_path, duration, speaker, emotion, scene_idx):
-    fps = 25
-    total_frames = max(int(duration * fps), 10)
-    w, h = 1280, 720
-
-    base_img = Image.open(img_path).convert("RGB").resize((w, h), Image.Resampling.LANCZOS)
-    envelope = get_audio_amplitude_envelope(audio_path, total_frames)
-
-    fx, fy, fw, fh = int(w * 0.38), int(h * 0.18), int(w * 0.24), int(h * 0.30)
+def render_scene_clip(page, words_path: str | None, clip_path: str, duration: float,
+                      speaker: str, emotion: str, setting: str, action: str, scene_num: int,
+                      left_preset: dict, right_preset: dict, active_side: str,
+                      clue_text: str = "") -> None:
+    total_frames = max(int(round(duration * FPS)), 10)
+    spans = build_viseme_timeline(words_path)
+    is_narrator = speaker == "Narrator"
 
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
-        "-f", "rawvideo", "-vcodec", "rawvideo",
-        "-s", f"{w}x{h}", "-pix_fmt", "rgb24", "-r", str(fps),
-        "-i", "-",
-        "-t", str(duration),
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
-        "-pix_fmt", "yuv420p", "-an",
-        clip_path
+        "-f", "image2pipe", "-vcodec", "png", "-r", str(FPS), "-i", "-",
+        "-t", str(duration), "-c:v", "libx264", "-preset", "veryfast",
+        "-crf", "22", "-pix_fmt", "yuv420p", clip_path,
     ]
-
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    motion_mode = scene_idx % 4
 
     for f_idx in range(total_frames):
-        frame = base_img.copy()
-        t = f_idx / float(fps)
-        progress = f_idx / float(total_frames)
-        speech_level = float(envelope[f_idx]) if f_idx < len(envelope) else 0.0
+        t = f_idx / float(FPS)
+        walk_in = scene_num == 1 and t < 1.2
+        shot = "wide" if walk_in else "medium"
+        ax = 340 + min(t, 1.2) * 145 if scene_num == 1 else 485
 
-        if speech_level > 0.16 and speaker != "Narrator":
-            mx1 = int(fx + fw * 0.28)
-            mx2 = int(fx + fw * 0.72)
-            my1 = int(fy + fh * 0.62)
-            my2 = int(fy + fh * 0.90)
-
-            mouth_crop = frame.crop((mx1, my1, mx2, my2))
-            jaw_drop = int(speech_level * max(5, fh * 0.08))
-            stretched = mouth_crop.resize((mx2 - mx1, (my2 - my1) + jaw_drop), Image.Resampling.BILINEAR)
-            frame.paste(stretched, (mx1, my1))
-
-        blink_cycle = t % 3.2
-        if 2.95 <= blink_cycle <= 3.08:
-            draw = ImageDraw.Draw(frame)
-            eye_y = int(fy + fh * 0.40)
-            eye_h = max(3, int(fh * 0.045))
-            skin_color = frame.getpixel((int(fx + fw * 0.35), max(0, eye_y - eye_h * 2)))
-            draw.ellipse([int(fx + fw * 0.24), eye_y - eye_h, int(fx + fw * 0.44), eye_y + eye_h], fill=skin_color)
-            draw.ellipse([int(fx + fw * 0.56), eye_y - eye_h, int(fx + fw * 0.76), eye_y + eye_h], fill=skin_color)
-
-        head_nod_y = math.sin(t * 5.2) * (speech_level * 6.0) + math.sin(t * 1.8) * 3.0
-        head_sway_x = math.cos(t * 1.4) * 3.5
-
-        if motion_mode == 0:
-            scale = 1.05 + 0.11 * progress
-            dx, dy = head_sway_x, head_nod_y
-        elif motion_mode == 1:
-            scale = 1.16 - 0.11 * progress
-            dx, dy = -head_sway_x, head_nod_y
-        elif motion_mode == 2:
-            scale = 1.13
-            dx, dy = (progress - 0.5) * 50.0 + head_sway_x, head_nod_y
+        if spans:
+            viseme, active_mouth = viseme_at(spans, t)
         else:
-            scale = 1.13
-            dx, dy = (0.5 - progress) * 50.0 - head_sway_x, head_nod_y
+            viseme = ["open", "wide", "round", "closed"][int(t * 7) % 4]
+            active_mouth = viseme != "closed"
 
-        crop_w = int(w / scale)
-        crop_h = int(h / scale)
-        cx = int((w - crop_w) / 2.0 + dx)
-        cy = int((h - crop_h) / 2.0 + dy)
-        cx = max(0, min(w - crop_w, cx))
-        cy = max(0, min(h - crop_h, cy))
+        speaking = (not is_narrator) and active_mouth
+        a_talks = speaking and active_side == "A"
+        b_talks = speaking and active_side == "B"
+        talk_lvl = 0.85 if speaking else 0.0
 
-        animated = frame.crop((cx, cy, cx + crop_w, cy + crop_h)).resize((w, h), Image.Resampling.BILINEAR)
-        proc.stdin.write(animated.tobytes())
+        def state_for(side: str, talks: bool) -> str:
+            if side == "A" and walk_in:
+                return "walk"
+            if side == active_side and action == "laugh":
+                return "laugh"
+            return "talk" if talks else "idle"
+
+        actor_a = {
+            **left_preset,
+            "x": ax, "facing": 1,
+            "state": state_for("A", a_talks),
+            "emotion": emotion if active_side == "A" else "warm",
+            "t": t, "talk": talk_lvl if a_talks else 0.0,
+            "viseme": viseme if a_talks else "closed",
+            "hand": "point" if (a_talks and math.sin(t * 2.2) > 0.35) else "open",
+        }
+        actor_b = {
+            **right_preset,
+            "x": 795, "facing": -1,
+            "state": state_for("B", b_talks),
+            "emotion": emotion if active_side == "B" else "warm",
+            "t": t, "talk": talk_lvl if b_talks else 0.0,
+            "viseme": viseme if b_talks else "closed",
+            "hand": "point" if (b_talks and math.sin(t * 2.2) > 0.35) else "open",
+        }
+
+        page.evaluate("(scene) => window.setScene(scene)", {
+            "shot": "wide" if (clue_text and 0.6 <= t <= 2.4) else shot,
+            "setting": setting,
+            "clueText": clue_text if (0.6 <= t <= 2.4) else "",
+            "actorA": actor_a, "actorB": actor_b,
+        })
+        proc.stdin.write(page.screenshot(type="png"))
 
     proc.stdin.close()
-    proc.wait()
+    rc = proc.wait()
+    if rc != 0:
+        raise RuntimeError(f"ffmpeg failed on scene {scene_num:02d} (exit {rc})")
 
-script_scenes = {s["scene_number"]: s for s in script["scenes"]}
-manifest_scenes = manifest["scenes"]
-total = len(manifest_scenes)
+def main() -> None:
+    with open("output/audio_manifest.json", "r", encoding="utf-8") as f:
+        manifest = json.load(f)
 
-print(f"Generating $0 3D Scenes (Cloudflare Workers AI) + Audio-Synced Animated Characters ({total} scenes)...")
+    os.makedirs("output/clips", exist_ok=True)
+    with open("output/current_script.json", "r", encoding="utf-8") as sf:
+        clue_scene = int(json.load(sf).get("planted_clue_scene", 0))
+    scenes = manifest.get("scenes", [])
+    left_role = "Villain"
+    right_role = "Heroine"
 
-for idx, m_scene in enumerate(manifest_scenes):
-    num = m_scene["scene_number"]
-    s_data = script_scenes.get(num, {})
-    visual_prompt = s_data.get("visual_prompt", "Indian village cartoon character speaking expressively")
-    speaker = s_data.get("speaker", "Narrator")
-    emotion = s_data.get("emotion", "warm")
-    hi_audio_path = m_scene["audio"]["hi"].get("file") or f"output/audio/hi/scene_{num:02d}.mp3"
-    hi_duration = m_scene["audio"]["hi"]["duration"]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 720})
+        page.goto(Path("puppet_stage.html").resolve().as_uri())
 
-    img_path = f"output/images/scene_{num:02d}.jpg"
-    clip_path = f"output/clips/scene_{num:02d}.mp4"
+        for m_scene in scenes:
+            num = m_scene["scene_number"]
+            speaker = m_scene.get("speaker", "Heroine")
+            emotion = map_emotion(m_scene.get("emotion", "warm"))
+            setting = m_scene.get("setting", "room")
+            action = m_scene.get("action", "talk")
+            hi_info = m_scene["audio"]["hi"]
+            clip_path = f"output/clips/scene_{num:02d}.mp4"
 
-    if os.path.exists(clip_path) and os.path.getsize(clip_path) > 15000:
-        continue
+            if os.path.exists(clip_path) and os.path.getsize(clip_path) > 25000:
+                continue
 
-    img_ok = generate_free_image(visual_prompt, img_path, seed=1000 + num)
-    if not img_ok:
-        existing = sorted([f"output/images/{f}" for f in os.listdir("output/images") if f.endswith(".jpg")])
-        if existing:
-            shutil.copy(existing[idx % len(existing)], img_path)
-        else:
-            raise RuntimeError(f"Could not generate Scene {num} image from any free endpoint.")
+            if speaker == "Heroine":
+                right_role = "Heroine"
+                active_side = "B"
+            elif speaker in ("Villain", "Elder"):
+                left_role = speaker
+                active_side = "A"
+            else:
+                active_side = "A"
 
-    render_animated_character_clip(img_path, hi_audio_path, clip_path, hi_duration, speaker, emotion, idx)
+            render_scene_clip(
+                page, hi_info.get("words"), clip_path, float(hi_info["duration"]),
+                speaker, emotion, setting, action, num,
+                ROLE_PRESETS[left_role], ROLE_PRESETS[right_role], active_side,
+                clue_text=(short_clue(m_scene.get("hindi_dialogue", "")) if num == clue_scene else ""),
+            )
 
-    if num % 5 == 0 or num == 1 or num == total:
-        print(f"  [{num}/{total}] Rendered Animated Clip ({hi_duration:.1f}s) | Speaker: {speaker}")
-print(f"\nSUCCESS! All {total} animated character clips ready in output/clips/ at $0 cost!")
+        browser.close()
+
+    print(f"All {len(scenes)} puppet clips ready in output/clips/")
+
+if __name__ == "__main__":
+    main()
