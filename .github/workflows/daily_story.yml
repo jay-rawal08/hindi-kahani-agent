@@ -34,8 +34,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-        - name: Install Chromium for 2D rig renderer
-          run: python -m playwright install --with-deps chromium
+      - name: Install Chromium for 2D rig renderer
+        run: python -m playwright install --with-deps chromium
 
       - name: Run Full 6-Stage Hindi Kahani AI Pipeline
         env:
