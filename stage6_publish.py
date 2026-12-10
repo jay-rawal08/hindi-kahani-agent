@@ -41,11 +41,17 @@ def publish_to_youtube():
     english_title = manifest["english_title"][:95]
     full_title = f"{hindi_title} | {english_title}"[:100]
 
+    enable_dubs = os.getenv("ENABLE_DUBS", "0") == "1"
+    caption_line = (
+        "🌍 Available with Global Captions in English, Español & Hindi!\n\n"
+        if enable_dubs
+        else "🇮🇳 हिंदी कहानी (Hindi Story).\n\n"
+    )
     description = (
         f"{manifest['hindi_title']}\n"
         f"{manifest['english_title']}\n\n"
         f"❤️ एक दिल छू लेने वाली पारिवारिक और नैतिक हिंदी कहानी (Heartwarming Indian Moral Cartoon Story).\n"
-        f"🌍 Available with Global Captions in English, Español & Hindi!\n\n"
+        f"{caption_line}"
         f"#HindiKahani #MoralStories #CartoonStory #HindiStories #AnimatedStory"
     )
 
@@ -62,16 +68,22 @@ def publish_to_youtube():
             "privacyStatus": "public",
             "selfDeclaredMadeForKids": False
         },
-        "localizations": {
-            "en": {
-                "title": english_title,
-                "description": f"{english_title} - Heartwarming Moral Animated Story with Global Subtitles."
-            },
-            "es": {
-                "title": f"{english_title} (Historia Animada Moral)",
-                "description": f"{english_title} - Una historia animada emotiva con subtítulos globales."
+        **(
+            {
+                "localizations": {
+                    "en": {
+                        "title": english_title,
+                        "description": f"{english_title} - Heartwarming Moral Animated Story with Global Subtitles."
+                    },
+                    "es": {
+                        "title": f"{english_title} (Historia Animada Moral)",
+                        "description": f"{english_title} - Una historia animada emotiva con subtítulos globales."
+                    }
+                }
             }
-        }
+            if enable_dubs
+            else {}
+        )
     }
 
     print("Uploading 16:9 Master Video to YouTube...")
