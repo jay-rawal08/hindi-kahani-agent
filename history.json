@@ -28,5 +28,10 @@
     "genre": "RWA / Society Politics",
     "hook": "Maintenance receipt mismatch at the society gate",
     "title": "सोसायटी का फर्जी बिल"
+  },
+  {
+    "genre": "Clinic / Lab Bill",
+    "hook": "Duplicate test charges on a discharge summary",
+    "title": "अस्पताल का फ़र्ज़ी बिल"
   }
 ]
