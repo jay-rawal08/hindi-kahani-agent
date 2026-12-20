@@ -58,5 +58,10 @@
     "genre": "Deposit / Broker Trap",
     "hook": "Landlord invents paint and damage deductions on move-out day",
     "title": "किरायेदार का हक"
+  },
+  {
+    "genre": "Clinic / Lab Bill",
+    "hook": "Duplicate test charges on a discharge summary",
+    "title": "अस्पताल का फ़र्ज़ी बिल"
   }
 ]
