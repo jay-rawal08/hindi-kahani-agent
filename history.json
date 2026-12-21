@@ -63,5 +63,10 @@
     "genre": "Clinic / Lab Bill",
     "hook": "Duplicate test charges on a discharge summary",
     "title": "अस्पताल का फ़र्ज़ी बिल"
+  },
+  {
+    "genre": "Wedding / Caterer Ledger",
+    "hook": "Extra plate count added after midnight dinner",
+    "title": "कैटरर का फर्जी बिल और चौकीदार की पर्ची"
   }
 ]
