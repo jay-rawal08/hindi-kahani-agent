@@ -2,7 +2,40 @@ import json
 import math
 import os
 import subprocess
+import glob
+import hashlib
 from pathlib import Path
+
+def get_bg_pool() -> dict[str, list[str]]:
+    all_bgs = sorted(glob.glob("assets/backgrounds/*.jpg"))
+    pool = {"room": [], "lane": [], "office": [], "market": [], "courtyard": [], "night": [], "all": []}
+    for f in all_bgs:
+        uri = Path(f).resolve().as_uri()
+        pool["all"].append(uri)
+        name = os.path.basename(f).lower()
+        for key in ["room", "lane", "office", "market", "courtyard", "night"]:
+            if f"bg_{key}" in name:
+                pool[key].append(uri)
+    return pool
+
+def pick_painted_bg(pool: dict[str, list[str]], setting: str, episode_seed: int, scene_num: int) -> str:
+    if not pool["all"]:
+        return ""
+    s = (setting or "room").lower()
+    cat = "room"
+    if any(k in s for k in ["night", "dark", "storm", "haveli"]):
+        cat = "night"
+    elif any(k in s for k in ["market", "dhaba", "stall", "food", "shop", "wedding"]):
+        cat = "market"
+    elif any(k in s for k in ["courtyard", "garden", "terrace", "village", "temple", "ghat", "farm"]):
+        cat = "courtyard"
+    elif any(k in s for k in ["office", "clinic", "court", "police", "bank", "class", "school"]):
+        cat = "office"
+    elif any(k in s for k in ["lane", "street", "road", "park", "station"]):
+        cat = "lane"
+    choices = pool.get(cat) or pool["all"]
+    idx = (episode_seed + scene_num * 3) % len(choices)
+    return choices[idx]
 from playwright.sync_api import sync_playwright
 
 FPS = 25
@@ -70,7 +103,7 @@ def map_emotion(raw: str) -> str:
 def render_scene_clip(page, words_path: str | None, clip_path: str, duration: float,
                       speaker: str, emotion: str, setting: str, action: str, scene_num: int,
                       left_preset: dict, right_preset: dict, active_side: str,
-                      clue_text: str = "") -> None:
+                      clue_text: str = "", bg_url: str = "") -> None:
     total_frames = max(int(round(duration * FPS)), 10)
     spans = build_viseme_timeline(words_path)
     is_narrator = speaker == "Narrator"
@@ -86,7 +119,12 @@ def render_scene_clip(page, words_path: str | None, clip_path: str, duration: fl
     for f_idx in range(total_frames):
         t = f_idx / float(FPS)
         walk_in = scene_num == 1 and t < 1.2
-        shot = "wide" if walk_in else "medium"
+        if walk_in:
+            shot = "wide"
+        elif (not is_narrator) and emotion in ("angry", "sad") and (f_idx / float(total_frames)) > 0.45:
+            shot = "closeupA" if active_side == "A" else "closeupB"
+        else:
+            shot = "medium"
         ax = 340 + min(t, 1.2) * 145 if scene_num == 1 else 485
 
         if spans:
@@ -129,6 +167,7 @@ def render_scene_clip(page, words_path: str | None, clip_path: str, duration: fl
         page.evaluate("(scene) => window.setScene(scene)", {
             "shot": "wide" if (clue_text and 0.6 <= t <= 2.4) else shot,
             "setting": setting,
+            "bgUrl": bg_url,
             "clueText": clue_text if (0.6 <= t <= 2.4) else "",
             "actorA": actor_a, "actorB": actor_b,
         })
@@ -149,6 +188,10 @@ def main() -> None:
     scenes = manifest.get("scenes", [])
     left_role = "Villain"
     right_role = "Heroine"
+    bg_pool = get_bg_pool()
+    title_str = manifest.get("hindi_title", "default")
+    episode_seed = int(hashlib.md5(title_str.encode("utf-8")).hexdigest()[:8], 16)
+    print(f"Loaded {len(bg_pool['all'])} painted backgrounds (episode seed: {episode_seed % 1000})")
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -176,11 +219,13 @@ def main() -> None:
             else:
                 active_side = "A"
 
+            bg_url = pick_painted_bg(bg_pool, setting, episode_seed, num)
             render_scene_clip(
                 page, hi_info.get("words"), clip_path, float(hi_info["duration"]),
                 speaker, emotion, setting, action, num,
                 ROLE_PRESETS[left_role], ROLE_PRESETS[right_role], active_side,
                 clue_text=(short_clue(m_scene.get("hindi_dialogue", "")) if num == clue_scene else ""),
+                bg_url=bg_url,
             )
 
         browser.close()

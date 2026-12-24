@@ -17,7 +17,8 @@
     </linearGradient>
   </defs>
 
-  <g id="bg_room">
+  <image id="paintedBg" x="0" y="0" width="1280" height="720" preserveAspectRatio="xMidYMid slice" style="display:none"/><rect id="bgVignette" x="0" y="0" width="1280" height="720" fill="rgba(12,15,25,0.16)" style="display:none"/>
+<g id="bg_room">
   <rect x="0" y="0" width="1280" height="515" fill="url(#wallG)"/>
   <rect x="0" y="502" width="1280" height="16" fill="#8b6239"/>
   <rect x="0" y="515" width="1280" height="205" fill="url(#floorG)"/>
@@ -311,14 +312,28 @@ function applyActor(id, pose) {
   }
 }
 
-window.setScene = ({ shot = "medium", setting = "room", clueText = "", actorA, actorB }) => {
+window.setScene = ({ shot = "medium", setting = "room", bgUrl = "", clueText = "", actorA, actorB }) => {
   const cc = document.getElementById("clueCard");
   cc.style.display = clueText ? "inline" : "none";
   if (clueText) document.getElementById("clueLine").textContent = clueText;
   document.getElementById("stage").setAttribute("viewBox", SHOTS[shot] || SHOTS.medium);
-  ["room", "lane", "office"].forEach((k) => {
-    document.getElementById("bg_" + k).style.display = k === setting ? "inline" : "none";
-  });
+  const pBg = document.getElementById("paintedBg");
+  const pVig = document.getElementById("bgVignette");
+  if (bgUrl && pBg && pVig) {
+    pBg.setAttribute("href", bgUrl);
+    pBg.style.display = "inline";
+    pVig.style.display = "inline";
+    ["room", "lane", "office"].forEach((k) => {
+      document.getElementById("bg_" + k).style.display = "none";
+    });
+  } else {
+    pBg.style.display = "none";
+    pVig.style.display = "none";
+    const fbSetting = ["room", "lane", "office"].includes(setting) ? setting : "room";
+    ["room", "lane", "office"].forEach((k) => {
+      document.getElementById("bg_" + k).style.display = k === fbSetting ? "inline" : "none";
+    });
+  }
   if (actorA) applyActor("A", actorA);
   if (actorB) applyActor("B", actorB);
 };

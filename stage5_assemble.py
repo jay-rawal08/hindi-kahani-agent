@@ -13,10 +13,10 @@ if os.path.exists("output/current_script.json"):
         script_data = json.load(f)
 
 scenes = manifest["scenes"]
-print(f"Assembling {len(scenes)} scenes into YouTube (16:9), YouTube Short (9:16), and Facebook (1:1) masters...")
+print(f"Assembling {len(scenes)} scenes into YouTube (16:9), YouTube Short (9:16), and Thumbnail...")
 
-# 1. Build per-scene video+audio segments for Hindi master & full audio tracks for EN/ES
 os.makedirs("output/segments", exist_ok=True)
+os.makedirs("output/sfx_gen", exist_ok=True)
 concat_list_hi = []
 en_audio_list = []
 es_audio_list = []
@@ -28,6 +28,32 @@ def format_srt_time(seconds):
     ms = int((seconds - int(seconds)) * 1000)
     return f"{hrs:02d}:{mins:02d}:{secs:02d},{ms:03d}"
 
+def ensure_sfx_library():
+    """Uses user MP3s in assets/sfx/ if present; otherwise synthesizes crisp $0 FFmpeg SFX fallbacks."""
+    sfx_map = {}
+    specs = {
+        "sting": ("sine=frequency=110:duration=1.1,afade=t=in:ss=0:d=0.05,afade=t=out:st=0.4:d=0.7,volume=0.45", "assets/sfx/sting.mp3"),
+        "knock": ("anoisesrc=d=0.45:c=pink:r=44100,lowpass=f=450,afade=t=out:st=0.1:d=0.35,volume=0.55", "assets/sfx/knock.mp3"),
+        "paper": ("anoisesrc=d=0.6:c=white:r=44100,bandpass=f=2400:w=1200,afade=t=in:ss=0:d=0.1,afade=t=out:st=0.3:d=0.3,volume=0.25", "assets/sfx/paper.mp3"),
+        "stamp": ("sine=frequency=85:duration=0.35,afade=t=out:st=0.05:d=0.3,volume=0.6", "assets/sfx/stamp.mp3"),
+    }
+    for key, (lavfi, custom_path) in specs.items():
+        if os.path.exists(custom_path) and os.path.getsize(custom_path) > 2000:
+            sfx_map[key] = custom_path
+        else:
+            gen_path = f"output/sfx_gen/{key}.m4a"
+            if not os.path.exists(gen_path):
+                subprocess.run([
+                    "ffmpeg", "-y", "-loglevel", "error",
+                    "-f", "lavfi", "-i", lavfi,
+                    "-c:a", "aac", "-b:a", "96k", gen_path
+                ], check=True)
+            sfx_map[key] = gen_path
+    return sfx_map
+
+sfx_lib = ensure_sfx_library()
+clue_scene_num = int(script_data.get("planted_clue_scene", 0))
+
 srt_lines = []
 current_time = 0.0
 
@@ -35,39 +61,59 @@ for scene in scenes:
     num = scene["scene_number"]
     clip_path = f"output/clips/scene_{num:02d}.mp4"
     hi_audio = scene["audio"]["hi"]["file"]
-    hi_dur = scene["audio"]["hi"]["duration"]
+    hi_dur = float(scene["audio"]["hi"]["duration"])
     seg_path = f"output/segments/seg_{num:02d}.mp4"
 
-    # Mux video clip + Hindi dialogue audio
-    cmd = [
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-i", clip_path, "-i", hi_audio,
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-        "-shortest", seg_path
-    ]
+    emotion = (scene.get("emotion") or "").lower()
+    action = (scene.get("action") or "").lower()
+    act = (scene.get("act") or "").lower()
+
+    chosen_sfx = None
+    if num == clue_scene_num or "stamp" in action or "receipt" in action:
+        chosen_sfx = sfx_lib.get("stamp")
+    elif "paper" in action or "file" in action or "document" in action:
+        chosen_sfx = sfx_lib.get("paper")
+    elif "knock" in action or "door" in action or num == 1:
+        chosen_sfx = sfx_lib.get("knock")
+    elif "crisis" in act or emotion == "angry":
+        chosen_sfx = sfx_lib.get("sting")
+
+    if chosen_sfx and os.path.exists(chosen_sfx):
+        cmd = [
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-i", clip_path, "-i", hi_audio, "-i", chosen_sfx,
+            "-filter_complex", "[1:a]volume=1.0[v];[2:a]volume=0.35[s];[v][s]amix=inputs=2:duration=first:dropout_transition=1[aout]",
+            "-map", "0:v", "-map", "[aout]",
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+            "-shortest", seg_path
+        ]
+    else:
+        cmd = [
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-i", clip_path, "-i", hi_audio,
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+            "-shortest", seg_path
+        ]
     subprocess.run(cmd, check=True)
     concat_list_hi.append(f"file '{os.path.abspath(seg_path)}'")
 
-    # Build SRT subtitle entry (used by YouTube/Facebook CC for global auto-translate)
     start_ts = format_srt_time(current_time)
     end_ts = format_srt_time(current_time + hi_dur)
     srt_lines.append(f"{num}\n{start_ts} --> {end_ts}\n{scene['hindi_dialogue']}\n")
     current_time += hi_dur
 
-    # Collect EN and ES audio files for full dubbed tracks
     if 'en' in scene['audio']:
         en_audio_list.append(f"file '{os.path.abspath(scene['audio']['en']['file'])}'")
     if 'es' in scene['audio']:
         es_audio_list.append(f"file '{os.path.abspath(scene['audio']['es']['file'])}'")
 
-# Write concat lists and SRT subtitles
 with open("output/concat_hi.txt", "w") as f:
     f.write("\n".join(concat_list_hi))
 
 with open("output/subtitles_hi.srt", "w", encoding="utf-8") as f:
     f.write("\n".join(srt_lines))
 
-# 2. Concatenate Raw Voice Master & Mix Emotional Background Music (BGM)
+# 2. Concatenate Raw Voice Master & Mix Auto-Ducking Background Music (BGM)
 raw_yt_master = "output/raw_youtube_hi.mp4"
 yt_master = "output/final_youtube_hi.mp4"
 
@@ -77,14 +123,12 @@ subprocess.run([
     "-c", "copy", raw_yt_master
 ], check=True)
 
-# Check if user placed custom MP3s in assets/music/; otherwise synthesize a warm $0 ambient cinematic drone
 music_files = sorted(glob.glob("assets/music/*.mp3") + glob.glob("assets/music/*.wav"))
 bgm_path = "output/ambient_bgm.m4a"
 
 if music_files:
     bgm_source = music_files[0]
 else:
-    # Synthesize warm soothing cinematic pad using FFmpeg sine harmonics ($0, works offline & in GitHub Actions)
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "lavfi", "-i", "sine=frequency=174:sample_rate=44100",
@@ -96,21 +140,78 @@ else:
     ], check=True)
     bgm_source = bgm_path
 
-# Mix voiceover (100%) + soft background music bed (12%) into final YouTube master
 subprocess.run([
     "ffmpeg", "-y", "-loglevel", "error",
     "-i", raw_yt_master,
     "-stream_loop", "-1", "-i", bgm_source,
-    "-filter_complex", "[0:a]volume=1.0[voice];[1:a]volume=0.12[bgm];[voice][bgm]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+    "-filter_complex",
+    "[0:a]asplit=2[voice][sc];[1:a]volume=0.22[bgm];[bgm][sc]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=350[ducked];[voice][ducked]amix=inputs=2:duration=first:dropout_transition=2[aout]",
     "-map", "0:v", "-map", "[aout]",
     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
     "-shortest", yt_master
 ], check=True)
-print(f"Created YouTube 16:9 Master with Background Music: {yt_master}")
+print(f"Created YouTube 16:9 Master with Auto-Ducked BGM & SFX: {yt_master}")
 
-# 3. Concatenate Full English & Spanish Dubbed Audio Tracks
+# 3. Always Create 9:16 Viral YouTube Short Cliffhanger (1080x1920)
+yt_short = "output/final_youtube_short.mp4"
+mid_start = max(1, len(scenes) // 2 - 2)
+short_concat_lines = [concat_list_hi[i] for i in range(mid_start, min(mid_start + 4, len(concat_list_hi)))]
+with open("output/concat_short.txt", "w") as f:
+    f.write("\n".join(short_concat_lines))
+
+subprocess.run([
+    "ffmpeg", "-y", "-loglevel", "error",
+    "-f", "concat", "-safe", "0", "-i", "output/concat_short.txt",
+    "-c", "copy", "output/raw_short.mp4"
+], check=True)
+
+subprocess.run([
+    "ffmpeg", "-y", "-loglevel", "error",
+    "-i", "output/raw_short.mp4",
+    "-t", "55",
+    "-vf", "split[bg][fg];[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:8[bg_blur];[fg]scale=1080:-2[fg_scaled];[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2",
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+    "-c:a", "aac", "-b:a", "192k", yt_short
+], check=True)
+print(f"Created 9:16 Viral YouTube Short Cliffhanger: {yt_short}")
+
+# 4. Always Generate High-CTR Split-Screen Thumbnail from Rendered Video Clips
+thumb_path = "output/thumbnail.jpg"
+frame_left_path = "/tmp/thumb_left.jpg"
+frame_right_path = "/tmp/thumb_right.jpg"
+
+left_clip = "output/clips/scene_01.mp4"
+mid_idx = max(2, int(len(scenes) * 0.55))
+right_clip = f"output/clips/scene_{mid_idx:02d}.mp4" if os.path.exists(f"output/clips/scene_{mid_idx:02d}.mp4") else left_clip
+
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.4", "-i", left_clip, "-vframes", "1", frame_left_path], check=True)
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.4", "-i", right_clip, "-vframes", "1", frame_right_path], check=True)
+
+img_left = Image.open(frame_left_path).resize((640, 720))
+img_right = Image.open(frame_right_path).resize((640, 720))
+
+canvas = Image.new("RGB", (1280, 720))
+canvas.paste(img_left, (0, 0))
+canvas.paste(img_right, (640, 0))
+
+draw = ImageDraw.Draw(canvas)
+draw.rectangle([0, 0, 1279, 719], outline="#FFD700", width=16)
+draw.line([(640, 0), (640, 720)], fill="#FFFFFF", width=10)
+
+draw.rectangle([40, 560, 1240, 685], fill="#D90429", outline="#FFD700", width=6)
+font_path = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+font = ImageFont.truetype(font_path, 58) if os.path.exists(font_path) else ImageFont.load_default()
+hook_text = script_data.get("thumbnail_hindi_text") or manifest.get("thumbnail_hindi_text", "अनोखी हिंदी कहानी")
+draw.text((640, 622), hook_text, font=font, fill="#FFFFFF", anchor="mm")
+
+canvas.save(thumb_path, quality=95)
+print(f"Created Viral Split-Screen Thumbnail from Video Frames: {thumb_path}")
+
+# 5. Optional Dubs & Facebook Square (when ENABLE_DUBS=1)
 if os.getenv('ENABLE_DUBS', '0') == '1':
     for lang, lst in [("en", en_audio_list), ("es", es_audio_list)]:
+        if not lst:
+            continue
         txt_path = f"output/concat_{lang}.txt"
         mp3_out = f"output/full_dub_{lang}.mp3"
         with open(txt_path, "w") as f:
@@ -120,9 +221,7 @@ if os.getenv('ENABLE_DUBS', '0') == '1':
             "-f", "concat", "-safe", "0", "-i", txt_path,
             "-c", "copy", mp3_out
         ], check=True)
-    print("Created full English & Spanish dubbed audio tracks (output/full_dub_en.mp3, output/full_dub_es.mp3)")
 
-    # 4. Create 1:1 Square Facebook Master (1080x1080 with blurred background fill)
     fb_master = "output/final_facebook_square.mp4"
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error",
@@ -130,54 +229,6 @@ if os.getenv('ENABLE_DUBS', '0') == '1':
         "-vf", "split[bg][fg];[bg]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,boxblur=20:5[bg_blur];[fg]scale=1080:-2[fg_scaled];[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
         "-c:a", "copy", fb_master
-    ], check=True)
-    print(f"Created Facebook 1:1 Square Master: {fb_master}")
-
-    # 5. Create 9:16 Viral YouTube Short Cliffhanger (1080x1920, ~45 seconds from mid-story crisis)
-    yt_short = "output/final_youtube_short.mp4"
-    mid_start = max(1, len(scenes) // 2 - 2)
-    short_concat_lines = [concat_list_hi[i] for i in range(mid_start, min(mid_start + 4, len(concat_list_hi)))]
-    with open("output/concat_short.txt", "w") as f:
-        f.write("\n".join(short_concat_lines))
-
-    subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-f", "concat", "-safe", "0", "-i", "output/concat_short.txt",
-        "-c", "copy", "output/raw_short.mp4"
-    ], check=True)
-
-    subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-i", "output/raw_short.mp4",
-        "-t", "55",
-        "-vf", "split[bg][fg];[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:8[bg_blur];[fg]scale=1080:-2[fg_scaled];[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-        "-c:a", "aac", "-b:a", "192k", yt_short
-    ], check=True)
-    print(f"Created 9:16 Viral YouTube Short Cliffhanger: {yt_short}")
-
-    # 6. Generate High-CTR Split-Screen Viral Thumbnail (1280x720)
-    thumb_path = "output/thumbnail.jpg"
-    img_left = Image.open("output/images/scene_01.jpg").resize((640, 720))
-    # Pick dramatic Act 3 crisis frame (~55% through the story) for the right side
-    mid_idx = max(2, int(len(scenes) * 0.55))
-    right_file = f"output/images/scene_{mid_idx:02d}.jpg" if os.path.exists(f"output/images/scene_{mid_idx:02d}.jpg") else "output/images/scene_02.jpg"
-    img_right = Image.open(right_file).resize((640, 720))
-
-    canvas = Image.new("RGB", (1280, 720))
-    canvas.paste(img_left, (0, 0))
-    canvas.paste(img_right, (640, 0))
-
-    draw = ImageDraw.Draw(canvas)
-    draw.rectangle([0, 0, 1279, 719], outline="#FFD700", width=16)
-    draw.line([(640, 0), (640, 720)], fill="#FFFFFF", width=10)
-
-    draw.rectangle([40, 560, 1240, 685], fill="#D90429", outline="#FFD700", width=6)
-    font_path = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
-    font = ImageFont.truetype(font_path, 58) if os.path.exists(font_path) else ImageFont.load_default()
-    hook_text = script_data.get("thumbnail_hindi_text") or manifest.get("thumbnail_hindi_text", "गरीब की अनोखी कहानी")
-    draw.text((640, 622), hook_text, font=font, fill="#FFFFFF", anchor="mm")
-
-    canvas.save(thumb_path, quality=95)
-    print(f"Created Viral Thumbnail: {thumb_path}")
-    print("\nSUCCESS! Stage 5 Complete. All masters (16:9 YouTube, 9:16 Short, 1:1 Facebook, Thumbnail) are ready!")
+], check=True)
+print(f"Created Facebook 1:1 Square Master: {fb_master}")
+print("\nSUCCESS! Stage 5 Complete!")
