@@ -208,7 +208,7 @@ canvas.save(thumb_path, quality=95)
 print(f"Created Viral Split-Screen Thumbnail from Video Frames: {thumb_path}")
 
 # 5. Optional Dubs & Facebook Square (when ENABLE_DUBS=1)
-if os.getenv('ENABLE_DUBS', '0') == '1':
+if os.getenv("ENABLE_DUBS", "0") == "1":
     for lang, lst in [("en", en_audio_list), ("es", es_audio_list)]:
         if not lst:
             continue
@@ -229,6 +229,7 @@ if os.getenv('ENABLE_DUBS', '0') == '1':
         "-vf", "split[bg][fg];[bg]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,boxblur=20:5[bg_blur];[fg]scale=1080:-2[fg_scaled];[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
         "-c:a", "copy", fb_master
-], check=True)
-print(f"Created Facebook 1:1 Square Master: {fb_master}")
+    ], check=True)
+    print(f"Created Facebook 1:1 Square Master: {fb_master}")
+
 print("\nSUCCESS! Stage 5 Complete!")
