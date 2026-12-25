@@ -82,7 +82,7 @@ def clean_hindi_tts(text: str) -> str:
     # Convert ₹ amounts (e.g., ₹50,000 -> पचास हजार रुपये)
     def repl_rupee(m):
         digits = re.sub(r"[^\d]", "", m.group(1))
-        return f" {num_to_hindi(int(digits))} रुपये " if digits else " रुपये "
+        return f" {num_to_hindi(int(digits))} रुपये " if (digits and int(digits) > 0) else " पूरे पैसे "
     out = re.sub(r"₹\s*([\d,]+)", repl_rupee, out)
 
     # Convert standalone numbers (e.g., 500 -> पाँच सौ)
@@ -96,7 +96,7 @@ def clean_hindi_tts(text: str) -> str:
 
     # Strip leftover currency symbols or trailing filler words like 'हम्म'
     out = out.replace("₹", " रुपये ")
-    out = re.sub(r"[\s,।?!]+(हम्म+|आह+|उफ़+|हूँ+)[\s।?!]*$", "।", out)
+    out = re.sub(r"[\s,।?!\-]+(हम्म+|आह+|उफ़+|हूँ+)[\s।?!\-]*$", "।", out)
     out = re.sub(r"\s+", " ", out).strip()
     return out or "हाँ, बात तो सुनो।"
 

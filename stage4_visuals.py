@@ -433,7 +433,10 @@ def main() -> None:
                 ROLE_PRESETS[left_role], ROLE_PRESETS[right_role], active_side,
                 clue_text=(short_clue(m_scene.get("hindi_dialogue", "")) if num == clue_scene else ""),
                 bg_url=bg_url,
-            )
+                left_role=left_role,
+                right_role=right_role,
+                ensemble=ensemble,
+                )
 
         browser.close()
 

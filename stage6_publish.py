@@ -91,7 +91,7 @@ def publish_to_youtube():
     request = youtube.videos().insert(part="snippet,status,localizations", body=body, media_body=media)
     response = request.execute()
     video_id = response["id"]
-    print(f"  [YouTube] Video Uploaded! URL: https://youtu.be{video_id}")
+    print(f"  [YouTube] Video Uploaded! URL: https://youtu.be/{video_id}")
 
     # Upload Custom Split-Screen Thumbnail
     if os.path.exists("output/thumbnail.jpg"):
@@ -128,7 +128,7 @@ def publish_to_youtube():
         short_body = {
             "snippet": {
                 "title": f"{hindi_title[:70]} #Shorts #HindiKahani",
-                "description": f"पूरी कहानी देखने के लिए नीचे Related Video पर क्लिक करें! 👇\nFull Story: https://youtu.be{video_id}\n\n#Shorts #HindiKahani #MoralStory #EmotionalStory",
+                "description": f"पूरी कहानी देखने के लिए नीचे Related Video पर क्लिक करें! 👇\nFull Story: https://youtu.be/{video_id}\n\n#Shorts #HindiKahani #MoralStory #EmotionalStory",
                 "tags": ["Shorts", "Hindi Kahani", "Moral Story", "Hindi Cartoon"],
                 "categoryId": "1",
                 "defaultLanguage": "hi"
