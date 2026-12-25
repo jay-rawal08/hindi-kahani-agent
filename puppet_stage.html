@@ -49,7 +49,51 @@
   </g>
   <ellipse id="shadowA" cx="640" cy="576" rx="68" ry="14" fill="rgba(45,28,14,0.28)"/>
 
-  <g id="actorA" transform="translate(640,572)" stroke="#2b1f1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+  
+<g id="bg_market" style="display:none">
+  <defs>
+    <linearGradient id="skyMkt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d3557"/><stop offset="55%" stop-color="#e76f51"/><stop offset="100%" stop-color="#f4a261"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="540" fill="url(#skyMkt)"/>
+  <rect y="540" width="1280" height="180" fill="#5c4033"/>
+  <rect x="60" y="180" width="320" height="360" fill="#6d597a" stroke="#2b2d42" stroke-width="4"/>
+  <rect x="900" y="160" width="320" height="380" fill="#b56576" stroke="#2b2d42" stroke-width="4"/>
+  <line x1="0" y1="140" x2="1280" y2="140" stroke="#2b2d42" stroke-width="5"/>
+  <circle cx="220" cy="155" r="14" fill="#ffd166"/><circle cx="480" cy="155" r="14" fill="#ffd166"/>
+  <circle cx="800" cy="155" r="14" fill="#ffd166"/><circle cx="1060" cy="155" r="14" fill="#ffd166"/>
+</g>
+<g id="bg_courtyard" style="display:none">
+  <defs>
+    <linearGradient id="skyCrt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#48cae4"/><stop offset="100%" stop-color="#caf0f8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="520" fill="url(#skyCrt)"/>
+  <rect y="520" width="1280" height="200" fill="#d4a373"/>
+  <rect x="40" y="140" width="260" height="380" fill="#faedcd" stroke="#bc6c25" stroke-width="4"/>
+  <circle cx="1080" cy="220" r="150" fill="#2d6a4f"/><circle cx="1010" cy="270" r="110" fill="#40916c"/>
+  <rect x="1065" y="320" width="36" height="200" fill="#6f4518"/>
+</g>
+<g id="bg_night" style="display:none">
+  <defs>
+    <linearGradient id="skyNgt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b132b"/><stop offset="100%" stop-color="#1c2541"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="540" fill="url(#skyNgt)"/>
+  <circle cx="1040" cy="120" r="46" fill="#fefae0" opacity="0.9"/>
+  <rect y="540" width="1280" height="180" fill="#1b263b"/>
+  <rect x="160" y="180" width="14" height="360" fill="#415a77"/>
+  <circle cx="167" cy="180" r="24" fill="#ffd166" opacity="0.85"/>
+  <polygon points="167,180 60,540 280,540" fill="#ffd166" opacity="0.12"/>
+</g>
+<!-- Ground Contact Shadows so characters stand solidly on floor -->
+<ellipse id="shadowA" cx="485" cy="685" rx="75" ry="16" fill="rgba(0,0,0,0.32)"/>
+<ellipse id="shadowB" cx="795" cy="685" rx="75" ry="16" fill="rgba(0,0,0,0.32)"/>
+
+<g id="actorA" transform="translate(640,572)" stroke="#2b1f1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
     <g id="legLA" transform="translate(-18,-108)">
       <path d="M-13,0 L13,0 L11,56 L-11,56 Z" fill="#32434d"/>
       <g id="kneeLA" transform="translate(0,52)">
@@ -215,7 +259,35 @@
       </g>
     </g>
   </g>
-  <g id="clueCard" style="display:none">
+  
+<image id="spriteA" x="300" y="125" width="350" height="565" preserveAspectRatio="xMidYMax meet" style="display:none"/><image id="spriteB" x="630" y="125" width="350" height="565" preserveAspectRatio="xMidYMax meet" style="display:none"/>
+<!-- MIDGROUND PROPS LAYER (3-Layer TV Cartoon Depth) -->
+<g id="midgroundProps">
+  <g id="prop_office" style="display:none">
+    <rect x="240" y="545" width="800" height="175" rx="8" fill="#5c3a21" stroke="#2d1a0e" stroke-width="4"/>
+    <rect x="230" y="535" width="820" height="18" rx="4" fill="#7f4f24" stroke="#2d1a0e" stroke-width="3"/>
+    <rect x="560" y="505" width="140" height="30" rx="3" fill="#f8f9fa" stroke="#333" stroke-width="2"/>
+    <rect x="572" y="497" width="125" height="10" rx="2" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+    <polygon points="350,535 430,535 415,470 335,470" fill="#495057" stroke="#212529" stroke-width="3"/>
+    <rect x="345" y="532" width="95" height="6" fill="#adb5bd"/>
+  </g>
+  <g id="prop_market" style="display:none">
+    <rect x="260" y="535" width="760" height="185" rx="6" fill="#8d5524" stroke="#3d220c" stroke-width="4"/>
+    <rect x="245" y="520" width="790" height="22" rx="4" fill="#c68642" stroke="#3d220c" stroke-width="3"/>
+    <ellipse cx="450" cy="510" rx="55" ry="22" fill="#adb5bd" stroke="#343a40" stroke-width="3"/>
+    <rect x="395" y="485" width="110" height="26" fill="#ced4da" stroke="#343a40" stroke-width="3"/>
+    <rect x="780" y="478" width="38" height="42" rx="6" fill="#d90429" stroke="#590d22" stroke-width="2"/>
+    <rect x="830" y="484" width="34" height="36" rx="6" fill="#ffb703" stroke="#7f4f24" stroke-width="2"/>
+  </g>
+  <g id="prop_room" style="display:none">
+    <rect x="440" y="575" width="400" height="145" rx="6" fill="#6f4518" stroke="#2d1a0e" stroke-width="3"/>
+    <rect x="425" y="562" width="430" height="16" rx="4" fill="#a47148" stroke="#2d1a0e" stroke-width="3"/>
+    <path d="M560,540 L585,540 L580,562 L565,562 Z" fill="#f8f9fa" stroke="#333" stroke-width="2"/>
+    <path d="M680,540 L705,540 L700,562 L685,562 Z" fill="#f8f9fa" stroke="#333" stroke-width="2"/>
+  </g>
+</g>
+
+<g id="clueCard" style="display:none">
     <rect x="0" y="0" width="1280" height="720" fill="rgba(28,20,14,0.68)"/>
     <rect x="350" y="135" width="580" height="450" rx="12" fill="#fbf3df" stroke="#3b281a" stroke-width="5"/>
     <line x1="400" y1="225" x2="880" y2="225" stroke="#8b6d52" stroke-width="3"/>
@@ -241,6 +313,57 @@ const EMOTIONS = {
 };
 
 function applyActor(id, pose) {
+  const actorId = arguments[0];
+  const _opts = arguments[1] || {};
+  const isSpeaking = Boolean(_opts.speak || _opts.speaking);
+  const curT = _opts.t || 0;
+  const spEl = document.getElementById("sprite" + actorId);
+  const svgActor = document.getElementById("actor" + actorId);
+  if (spEl && svgActor) {
+    if (_opts.spriteUrl) {
+      svgActor.style.display = "none";
+      spEl.style.display = "inline";
+      if (spEl.getAttribute("href") !== _opts.spriteUrl) spEl.setAttribute("href", _opts.spriteUrl);
+      const hueDeg = 0;
+      spEl.style.filter = hueDeg ? `hue-rotate(${hueDeg}deg)` : "none";
+      const baseX = actorId === "A" ? 300 : 630;
+      const stepX = (actorId === "A" ? 1 : -1) * (isSpeaking ? 20 : 0);
+      const bounceY = isSpeaking ? Math.abs(Math.sin(curT * 9.5)) * -8 : Math.sin(curT * 2.2) * -2.5;
+      const cx = baseX + stepX + 175;
+      spEl.setAttribute("x", baseX + stepX);
+      spEl.setAttribute("y", 125 + bounceY);
+      if (actorId === "B") spEl.setAttribute("transform", `translate(${cx * 2}, 0) scale(-1, 1)`);
+      else spEl.removeAttribute("transform");
+      const sh = document.getElementById("shadow" + actorId);
+      if (sh) sh.setAttribute("cx", cx);
+      return;
+    } else {
+      spEl.style.display = "none";
+      svgActor.style.display = "inline";
+    }
+  }
+  const actorRoot = document.getElementById("actor" + id);
+  if (actorRoot) {
+    if (_opts.skin) {
+      actorRoot.querySelectorAll('[fill="url(#skinG)"], [data-skin="1"]').forEach(el => {
+        el.setAttribute("data-skin", "1");
+        el.setAttribute("fill", _opts.skin);
+      });
+    }
+    if (_opts.hair) {
+      actorRoot.querySelectorAll('[fill="#1f1a18"], [stroke="#1f1a18"], [data-hair="1"]').forEach(el => {
+        el.setAttribute("data-hair", "1");
+        if (el.hasAttribute("fill") && el.getAttribute("fill") !== "none") el.setAttribute("fill", _opts.hair);
+        if (el.hasAttribute("stroke") && el.hasAttribute("stroke") !== "none") el.setAttribute("stroke", _opts.hair);
+      });
+    }
+    if (_opts.pants) {
+      actorRoot.querySelectorAll('[fill="#2b2d42"], [data-pants="1"]').forEach(el => {
+        el.setAttribute("data-pants", "1");
+        el.setAttribute("fill", _opts.pants);
+      });
+    }
+  }
   const {
     x, facing = 1, state = "idle", emotion = "warm",
     t = 0, talk = 0, viseme = "closed", hand = "open",
@@ -330,8 +453,11 @@ window.setScene = ({ shot = "medium", setting = "room", bgUrl = "", clueText = "
     pBg.style.display = "none";
     pVig.style.display = "none";
     const fbSetting = ["room", "lane", "office"].includes(setting) ? setting : "room";
-    ["room", "lane", "office"].forEach((k) => {
-      document.getElementById("bg_" + k).style.display = k === fbSetting ? "inline" : "none";
+    const all6 = ["room", "lane", "office", "market", "courtyard", "night"];
+    const targetBg = all6.includes(setting) ? setting : "room";
+    all6.forEach((k) => {
+      const el = document.getElementById("bg_" + k);
+      if (el) el.style.display = k === targetBg ? "inline" : "none";
     });
   }
   if (actorA) applyActor("A", actorA);
