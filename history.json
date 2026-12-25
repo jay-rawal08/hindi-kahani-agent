@@ -90,5 +90,11 @@
     "hook": "Landlord invents paint and damage deductions on move-out day",
     "title": "किरायेदार का सच और दलाल का शिकंजा",
     "cast_sig": "Heroine:48|Hero:-48|Elder_neighbor:0|Friend_guard:28|Child_village_boy:-28"
+  },
+  {
+    "genre": "Clinic / Lab Bill",
+    "hook": "Duplicate test charges on a discharge summary",
+    "title": "अस्पताल का फर्जी बिल",
+    "cast_sig": "Heroine_professional:0|Hero_vendor:28|Elder_doctor:48|Friend_woman:-48|Child_village_boy:0"
   }
 ]
