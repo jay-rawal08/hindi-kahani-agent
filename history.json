@@ -84,5 +84,11 @@
     "hook": "Extra plate count added after midnight dinner",
     "title": "थाली का बोगस हिसाब",
     "cast_sig": "Heroine_vendor:0|Hero_villager:28|Elder_neighbor:48|Friend_neighbor_aunty:-48|Child_boy:0"
+  },
+  {
+    "genre": "Deposit / Broker Trap",
+    "hook": "Landlord invents paint and damage deductions on move-out day",
+    "title": "किरायेदार का सच और दलाल का शिकंजा",
+    "cast_sig": "Heroine:48|Hero:-48|Elder_neighbor:0|Friend_guard:28|Child_village_boy:-28"
   }
 ]
