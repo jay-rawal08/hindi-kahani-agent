@@ -102,5 +102,11 @@
     "hook": "Extra plate count added after midnight dinner",
     "title": "शादी की थाली और फर्जी बिल का सच",
     "cast_sig": "Heroine_vendor:0|Hero_vendor:0|Elder:-28|Friend_woman:48|Child_boy:-48"
+  },
+  {
+    "genre": "Coaching / Exam Trap",
+    "hook": "Guaranteed-batch fee receipt hides a non-refundable clause",
+    "title": "कोचिंग का धोखा और सच्चाई की जीत",
+    "cast_sig": "Heroine_student:28|Hero_student:-28|Elder_neighbor:-48|Friend_neighbor_aunty:0|Child_boy:0"
   }
 ]
