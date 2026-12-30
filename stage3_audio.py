@@ -71,6 +71,8 @@ def num_to_hindi(n: int) -> str:
     return f"{base} {num_to_hindi(rem)}" if rem else base
 
 def clean_hindi_tts(text: str) -> str:
+    text = re.sub(r"₹\s*0+(?!\d)", "हजारों रुपये", text or "")
+    text = re.sub(r"(?<!\d)00+(?!\d)", "पाँच सौ", text)
     out = text or ""
     for bad, good in TYPO_FIXES.items():
         out = out.replace(bad, good)
