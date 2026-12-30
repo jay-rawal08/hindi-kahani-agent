@@ -114,5 +114,11 @@
     "hook": "Maintenance receipt mismatch at the society gate",
     "title": "रसीद का सच",
     "cast_sig": "Heroine_professional:28|Hero_lawyer:-28|Elder_neighbor:-48|Friend_guard:0|Child_boy:0"
+  },
+  {
+    "genre": "Clinic / Lab Bill",
+    "hook": "Duplicate test charges on a discharge summary",
+    "title": "अस्पताल का फर्जी बिल",
+    "cast_sig": "Heroine_professional:28|Hero_villager:-28|Elder_doctor:-48|Friend_neighbor_aunty:0|Child_girl:0"
   }
 ]
