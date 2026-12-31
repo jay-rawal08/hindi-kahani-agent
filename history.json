@@ -120,5 +120,11 @@
     "hook": "Duplicate test charges on a discharge summary",
     "title": "अस्पताल का फर्जी बिल",
     "cast_sig": "Heroine_professional:28|Hero_villager:-28|Elder_doctor:-48|Friend_neighbor_aunty:0|Child_girl:0"
+  },
+  {
+    "genre": "Deposit / Broker Trap",
+    "hook": "Landlord invents paint and damage deductions on move-out day",
+    "title": "सिक्यूरिटी डिपॉजिट का सच",
+    "cast_sig": "Heroine_saree:48|Hero_student:-48|Elder_neighbor:0|Friend_neighbor_aunty:28|Child_boy:-28"
   }
 ]
